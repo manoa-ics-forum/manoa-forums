@@ -10,6 +10,6 @@ export default defineConfig({
     seed: "tsx src/seed.ts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: process.env["postgresql://postgres:plasma132369@localhost:5432/manoa-forums?schema=public"],
   },
 });
