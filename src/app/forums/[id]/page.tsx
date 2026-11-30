@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 import CommentForm from './CommentForm';
+import DeleteCommentButton from './DeleteCommentButton';
 import VoteControls from './VoteControls';
 import styles from './page.module.css';
 
@@ -40,6 +41,12 @@ const PostPage = async ({ params }: PostPageProps) => {
   }
 
   const session = await auth();
+  const signedInUser = session?.user?.email
+    ? await prisma.user.findUnique({
+        where: { email: session.user.email },
+        select: { id: true },
+      })
+    : null;
   const userVote = session?.user?.email
     ? await prisma.vote.findFirst({
         where: {
@@ -91,6 +98,9 @@ const PostPage = async ({ params }: PostPageProps) => {
                   </time>
                 </div>
                 <p className={styles.commentContent}>{comment.content}</p>
+                {comment.authorId === signedInUser?.id && (
+                  <DeleteCommentButton postId={postId} commentId={comment.id} />
+                )}
               </li>
             ))}
           </ol>

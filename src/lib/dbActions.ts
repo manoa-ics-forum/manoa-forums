@@ -64,6 +64,51 @@ export async function createComment(
   return { success: 'Your comment was added.' };
 }
 
+export async function deleteComment(
+  postId: number,
+  commentId: number,
+  _previousState: CommentActionState,
+): Promise<CommentActionState> {
+  void _previousState;
+
+  if (
+    !Number.isInteger(postId)
+    || postId < 1
+    || !Number.isInteger(commentId)
+    || commentId < 1
+  ) {
+    return { error: 'This comment could not be found.' };
+  }
+
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return { error: 'You must be signed in to delete a comment.' };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+  if (!user) {
+    return { error: 'Your signed-in account could not be found.' };
+  }
+
+  const result = await prisma.comment.deleteMany({
+    where: {
+      id: commentId,
+      postId,
+      authorId: user.id,
+    },
+  });
+  if (result.count !== 1) {
+    return { error: 'This comment was not found or you cannot delete it.' };
+  }
+
+  revalidatePath(`/forums/${postId}`);
+  return {};
+}
+
 export async function votePost(postId: number, val: -1 | 1) {
   const session = await auth();
   const email = session?.user?.email;
