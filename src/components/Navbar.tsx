@@ -11,6 +11,7 @@ const NavBar: React.FC = () => {
   const pathName = usePathname();
   if (status === 'loading') return null;
   const currentUser = session?.user?.email;
+  const accountName = session?.user?.name || currentUser;
   const role = session?.user?.role;
   const navButtonGroupStyle: React.CSSProperties = {
     backgroundColor: '#01723E',
@@ -82,7 +83,7 @@ const NavBar: React.FC = () => {
                 <NavDropdown
                   id="login-dropdown"
                   className="user-account-nav"
-                  title={currentUser}
+                  title={accountName}
                 >
                   <NavDropdown.Item id="login-dropdown-sign-out" href="/api/auth/signout">
                     <BoxArrowRight />
