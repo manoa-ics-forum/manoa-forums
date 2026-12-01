@@ -1,4 +1,5 @@
 'use server';
+import { Stuff, Prisma, Role, Category } from '@prisma/client';
 import { Post, Stuff, Prisma, Category, User } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
@@ -13,6 +14,7 @@ export type CommentActionState = {
 
 export type PostActionState = {
   error?: string;
+  success?: string;
 };
 
 export async function createComment(
@@ -92,17 +94,22 @@ export async function deleteComment(
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true },
+    select: { id: true, role: true}, // Changed to check for user role for admin specific actions
   });
   if (!user) {
     return { error: 'Your signed-in account could not be found.' };
   }
 
+  // Checks for admin status from signed-in user's role
+  const isAdmin = user.role === Role.ADMIN; 
+
   const result = await prisma.comment.deleteMany({
     where: {
       id: commentId,
       postId,
-      authorId: user.id,
+      // Changed from 'authorId: user.id'
+      // If isAdmin === TRUE then comment can be deleted without needed to be the author
+      ...(isAdmin ? {} : {authorId: user.id}),
     },
   });
   if (result.count !== 1) {
@@ -113,6 +120,11 @@ export async function deleteComment(
   return {};
 }
 
+/**
+ * Deletes a post from the database
+ * Only allows authors of a post to delete a post
+ * Admins may delete any post
+ */
 export async function deletePost(
   postId: number,
   _previousState: PostActionState,
@@ -120,7 +132,7 @@ export async function deletePost(
   void _previousState;
 
   if (!Number.isInteger(postId) || postId < 1) {
-    return { error: 'This post could not be found.' };
+    return{error: 'This post could not be found.'};
   }
 
   const session = await auth();
@@ -131,12 +143,24 @@ export async function deletePost(
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true },
+    select: { id: true, role: true},
   });
   if (!user) {
     return { error: 'Your signed-in account could not be found.' };
   }
 
+  const isAdmin = user.role === Role.ADMIN; 
+  const result = await prisma.post.deleteMany({
+    where: {
+      id: postId,
+      // isAdmin === true bypasses author only filter
+      // isAdmin === false activates the filter to allow only
+      // author of post to delete post
+      ...(isAdmin ? {} : {authorId: user.id}),
+    },
+  });
+
+  if (result.count !== 1) {
   const deleted = await prisma.$transaction(async (transaction) => {
     const post = await transaction.post.findUnique({
       where: { id: postId },
@@ -161,6 +185,79 @@ export async function deletePost(
   revalidatePath('/forums');
   revalidatePath(`/forums/${postId}`);
   redirect('/forums');
+}
+
+/**
+ * Edits an existing post in the database.
+ * Makes sure the post can not be updated
+ * with empty content.
+ * Only authors can edit their own posts,
+ * admins have access to edit any post.
+ */
+export async function editPost(
+  postId: number,
+  _previousState: PostActionState,
+  formData: FormData,
+): Promise<PostActionState> {
+  void _previousState;
+
+  if (!Number.isInteger(postId) || postId < 1) {
+    return{error: 'This post could not be found.'};
+  }
+
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return { error: 'You must be signed in to edit a post.' };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true, role: true},
+  });
+  if (!user) {
+    return { error: 'Your signed-in account could not be found.' };
+  }
+
+  const title = formData.get('title');
+  const content = formData.get('content');
+  const category = formData.get('category')
+  // Make sure the edited post does not have any empty fields.
+  if (
+    typeof title !== 'string'
+    || typeof content !== 'string'
+    || typeof category!== 'string'
+  ) {
+    return {error: 'All fields are required.'};
+  }
+  // Trimmed title and content to remove white space
+  // Prevents empty titles and content that technically count as strings 
+  const trimmedTitle = title.trim();
+  const trimmedContent = content.trim();
+  if (!trimmedTitle || !trimmedContent) {
+    return {error: 'Title and content must not be empty.'}
+  }
+
+  const isAdmin = user.role === Role.ADMIN;
+  const result = await prisma.post.updateMany({
+    where: {
+      id: postId,
+      ...(isAdmin ? {} : {authorId: user.id}), // isAdmin === true bypasses author only filter
+    },
+    data : {
+      title: trimmedTitle,
+      content: trimmedContent,
+      category: category as Category,
+    },
+  });
+
+  if (result.count !== 1) {
+    return { error: 'This post was not found or you cannot edit it.' };
+  }
+
+  revalidatePath('/forums');
+  revalidatePath(`/forums/${postId}`);
+  redirect(`/forums/${postId}`);
 }
 
 export async function votePost(postId: number, val: -1 | 1) {

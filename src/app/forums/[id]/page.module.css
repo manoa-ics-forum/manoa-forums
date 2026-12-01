@@ -365,6 +365,30 @@ li.comment:hover .deleteComment,
   opacity: 0.7;
 }
 
+/* Delete post button with similar styling to delete comment button */
+.deletePost {
+  margin-top: 1rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #a71930;
+  border-radius: 6px;
+  background: #fff;
+  color: #a71930;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.deletePost:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
+}
+
+.deletePost:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 .formError,
 .formSuccess {
   margin: 0;
