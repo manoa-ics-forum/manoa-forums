@@ -11,6 +11,10 @@ import { auth } from '@/lib/auth';
 
 const ForumsPage = async () => {
   const posts = await prisma.post.findMany ({
+    orderBy: [
+      { totalVotes: 'desc' },
+      { id: 'asc' },
+    ],
     include: {
       author: {
         select: {id: true, username: true},
