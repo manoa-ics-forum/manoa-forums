@@ -44,7 +44,7 @@ const PostPage = async ({ params }: PostPageProps) => {
   const signedInUser = session?.user?.email
     ? await prisma.user.findUnique({
         where: { email: session.user.email },
-        select: { id: true },
+        select: { id: true, role: true }, // Fetch role as well for admin specific actions
       })
     : null;
   const userVote = session?.user?.email
@@ -98,7 +98,7 @@ const PostPage = async ({ params }: PostPageProps) => {
                   </time>
                 </div>
                 <p className={styles.commentContent}>{comment.content}</p>
-                {comment.authorId === signedInUser?.id && (
+                {(comment.authorId === signedInUser?.id || signedInUser?.role === 'ADMIN') && (
                   <DeleteCommentButton postId={postId} commentId={comment.id} />
                 )}
               </li>

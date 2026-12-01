@@ -88,7 +88,7 @@ export async function deleteComment(
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true },
+    select: { id: true, role: true}, // Check for roles for admin specific actions
   });
   if (!user) {
     return { error: 'Your signed-in account could not be found.' };
@@ -98,7 +98,12 @@ export async function deleteComment(
     where: {
       id: commentId,
       postId,
-      authorId: user.id,
+      // Changed from 'authorId: user.id'
+      // Will now check for author of comment or an admin
+      OR: [
+        {authorId: user.id},
+        {author: {role: 'ADMIN'}},
+      ]
     },
   });
   if (result.count !== 1) {
