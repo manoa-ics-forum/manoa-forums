@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { Role } from '@prisma/client';
 import { auth } from '@/lib/auth';
 import CommentForm from './CommentForm';
 import DeleteCommentButton from './DeleteCommentButton';
 import VoteControls from './VoteControls';
+import DeletePostButton from './DeletePostButton';
 import styles from './page.module.css';
 
 type PostPageProps = {
@@ -79,6 +81,9 @@ const PostPage = async ({ params }: PostPageProps) => {
           initialVoteCount={post.totalVotes}
           signedIn={Boolean(session?.user?.email)}
         />
+        {(post.authorId === signedInUser?.id || signedInUser?.role === Role.ADMIN) && (
+          <DeletePostButton postId={postId} />
+        )}
 
         <p className={styles.content}>{post.content}</p>
       </article>
@@ -98,7 +103,7 @@ const PostPage = async ({ params }: PostPageProps) => {
                   </time>
                 </div>
                 <p className={styles.commentContent}>{comment.content}</p>
-                {(comment.authorId === signedInUser?.id || signedInUser?.role === 'ADMIN') && (
+                {(comment.authorId === signedInUser?.id || signedInUser?.role === Role.ADMIN) && (
                   <DeleteCommentButton postId={postId} commentId={comment.id} />
                 )}
               </li>

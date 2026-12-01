@@ -1,5 +1,5 @@
 'use server';
-import { Stuff, Prisma } from '@prisma/client';
+import { Stuff, Prisma, Role } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -7,6 +7,11 @@ import { prisma } from './prisma';
 import { auth } from '@/lib/auth';
 
 export type CommentActionState = {
+  error?: string;
+  success?: string;
+};
+
+export type PostActionState = {
   error?: string;
   success?: string;
 };
@@ -88,22 +93,22 @@ export async function deleteComment(
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, role: true}, // Check for roles for admin specific actions
+    select: { id: true, role: true}, // Changed to check for user role for admin specific actions
   });
   if (!user) {
     return { error: 'Your signed-in account could not be found.' };
   }
+
+  // Checks for admin status from signed-in user's role
+  const isAdmin = user.role = Role.ADMIN;
 
   const result = await prisma.comment.deleteMany({
     where: {
       id: commentId,
       postId,
       // Changed from 'authorId: user.id'
-      // Will now check for author of comment or an admin
-      OR: [
-        {authorId: user.id},
-        {author: {role: 'ADMIN'}},
-      ]
+      // If isAdmin === TRUE then comment can be deleted without needed to be the author
+      ...(isAdmin ? {} : {authorId: user.id}),
     },
   });
   if (result.count !== 1) {
@@ -111,6 +116,49 @@ export async function deleteComment(
   }
 
   revalidatePath(`/forums/${postId}`);
+  return {};
+}
+
+export async function deletePost(
+  postId: number,
+  _previousState: PostActionState,
+): Promise<PostActionState> {
+  void _previousState;
+
+  if (!Number.isInteger(postId) || postId < 1) {
+    return{error: 'This post could not be found.'};
+  }
+
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return { error: 'You must be signed in to delete a post.' };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true, role: true},
+  });
+  if (!user) {
+    return { error: 'Your signed-in account could not be found.' };
+  }
+
+  const isAdmin = user.role === 'ADMIN'
+
+  const result = await prisma.post.deleteMany({
+    where: {
+      id: postId,
+      ...(isAdmin ? {} : {authorId: user.id}),
+    },
+  });
+
+  if (result.count !== 1) {
+    return { error: 'This post was not found or you cannot delete it.' };
+  }
+
+  revalidatePath('/forums');
+  revalidatePath(`/forums/${postId}`);
+  redirect('/forums');
   return {};
 }
 
