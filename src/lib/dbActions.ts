@@ -1,6 +1,5 @@
 'use server';
 import { Stuff, Prisma, Role, Category } from '@prisma/client';
-import { Post, Stuff, Prisma, Category, User } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -150,32 +149,22 @@ export async function deletePost(
   }
 
   const isAdmin = user.role === Role.ADMIN; 
-  const result = await prisma.post.deleteMany({
-    where: {
-      id: postId,
-      // isAdmin === true bypasses author only filter
-      // isAdmin === false activates the filter to allow only
-      // author of post to delete post
-      ...(isAdmin ? {} : {authorId: user.id}),
-    },
-  });
-
-  if (result.count !== 1) {
   const deleted = await prisma.$transaction(async (transaction) => {
     const post = await transaction.post.findUnique({
       where: { id: postId },
       select: { authorId: true },
     });
-    if (!post || post.authorId !== user.id) {
+
+    if (!post || (!isAdmin && post.authorId !== user.id)) {
       return false;
     }
 
     await transaction.comment.deleteMany({ where: { postId } });
     await transaction.vote.deleteMany({ where: { postId } });
-    const result = await transaction.post.deleteMany({
-      where: { id: postId, authorId: user.id },
+    await transaction.post.delete({
+      where: { id: postId, ...(isAdmin ? {} : { authorId: user.id }) },
     });
-    return result.count === 1;
+    return true;
   });
 
   if (!deleted) {
