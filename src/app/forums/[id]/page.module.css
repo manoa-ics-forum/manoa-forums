@@ -56,21 +56,36 @@
   text-transform: uppercase;
 }
 
-.campus,
-.resources,
+.campus {
+  background: #004b53;
+}
+
+.resources {
+  background: #fb4f14;
+}
+
 .important {
-  background: #00515a;
+  background: #ff0000;
 }
 
-.classes,
+.classes {
+  background: #c81e3b;
+}
+
 .events {
-  background: #cb1f3b;
+  background: #002d62;
 }
 
-.financial,
-.other,
+.financial {
+  background: #4cbb17;
+}
+
+.other {
+  background: #ffb612;
+}
+
 .sports {
-  background: #007b45;
+  background: #4f2683;
 }
 
 .title {
