@@ -37,7 +37,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         return {
           id: user.id.toString(),
           email: user.email,
-          name: user.email,
+          name: user.username,
           role: user.role,
         };
       },
@@ -57,10 +57,17 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         },
       };
     },
-    jwt({ token, user }) {
+    async jwt({ token, user }) {
       // user is type: { id?: string; email?: string; name?: string; role?: string }
       if (user && typeof (user as { role?: string }).role === 'string') {
         token.role = (user as { role?: string }).role;
+      }
+      if (token.email && token.name === token.email) {
+        const userRecord = await prisma.user.findUnique({
+          where: { email: token.email },
+          select: { username: true },
+        });
+        if (userRecord) token.name = userRecord.username;
       }
       return token;
     },
