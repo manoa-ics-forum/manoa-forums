@@ -104,15 +104,35 @@
 }
 
 .campus {
-  background: #00515a;
+  background: #004b53;
 }
 
 .other {
-  background: #ffb512;
+  background: #ffb612;
 }
 
 .classes {
-  background: #cb1f3b;
+  background: #c81e3b;
+}
+
+.important {
+  background: #ff0000;
+}
+
+.sports {
+  background: #4f2683;
+}
+
+.resources {
+  background: #fb4f14;
+}
+
+.financial {
+  background: #4cbb17;
+}
+
+.events {
+  background: #002d62;
 }
 
 .title {

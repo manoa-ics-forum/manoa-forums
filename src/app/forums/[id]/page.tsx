@@ -5,6 +5,7 @@ import { Role } from '@prisma/client';
 import { auth } from '@/lib/auth';
 import CommentForm from './CommentForm';
 import DeleteCommentButton from './DeleteCommentButton';
+import DeletePostButton from './DeletePostButton';
 import VoteControls from './VoteControls';
 import DeletePostButton from './DeletePostButton';
 import styles from './page.module.css';
@@ -88,6 +89,10 @@ const PostPage = async ({ params }: PostPageProps) => {
             </Link>
             <DeletePostButton postId={postId} />
           </div>
+        )}
+
+        {post.authorId === signedInUser?.id && (
+          <DeletePostButton postId={postId} />
         )}
 
         <p className={styles.content}>{post.content}</p>

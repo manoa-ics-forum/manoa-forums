@@ -6,11 +6,7 @@ import styles from './page.module.css';
 
 const initialState: PostActionState = {};
 
-const DeletePostButton = ({
-  postId,
-}: {
-  postId: number;
-}) => {
+const DeletePostButton = ({ postId }: { postId: number }) => {
   const [state, formAction, isPending] = useActionState(
     deletePost.bind(null, postId),
     initialState,
@@ -18,10 +14,10 @@ const DeletePostButton = ({
 
   return (
     <form action={formAction}>
-      <button className={styles.deletePost} type="submit" disabled={isPending}>
-        {isPending ? 'Deleting...' : 'Delete forum post'}
+      <button className={styles.deletePostButton} type="submit" disabled={isPending}>
+        {isPending ? 'Deleting...' : 'Delete post'}
       </button>
-      {state.error && <p className={styles.formError} role="alert">{state.error}</p>}
+      {state.error && <p className={styles.deletePostError} role="alert">{state.error}</p>}
     </form>
   );
 };

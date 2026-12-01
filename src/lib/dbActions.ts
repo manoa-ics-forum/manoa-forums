@@ -1,5 +1,6 @@
 'use server';
 import { Stuff, Prisma, Role, Category } from '@prisma/client';
+import { Post, Stuff, Prisma, Category, User } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -160,6 +161,24 @@ export async function deletePost(
   });
 
   if (result.count !== 1) {
+  const deleted = await prisma.$transaction(async (transaction) => {
+    const post = await transaction.post.findUnique({
+      where: { id: postId },
+      select: { authorId: true },
+    });
+    if (!post || post.authorId !== user.id) {
+      return false;
+    }
+
+    await transaction.comment.deleteMany({ where: { postId } });
+    await transaction.vote.deleteMany({ where: { postId } });
+    const result = await transaction.post.deleteMany({
+      where: { id: postId, authorId: user.id },
+    });
+    return result.count === 1;
+  });
+
+  if (!deleted) {
     return { error: 'This post was not found or you cannot delete it.' };
   }
 
@@ -302,6 +321,39 @@ export async function votePost(postId: number, val: -1 | 1) {
 
   revalidatePath('/forums');
   revalidatePath(`/forums/${postId}`);
+}
+
+export async function createPost(data: {title: string, content: string, category: string, authorEmail: string}) {
+  const title = typeof data?.title === 'string' ? data.title.trim() : '';
+  const content = typeof data?.content === 'string' ? data.content.trim() : '';
+  const category = Object.values(Category).find((value) => value === data?.category);
+  const authorEmail = typeof data?.authorEmail === 'string' ? data.authorEmail.trim() : '';
+
+  if (!title) throw new Error('A post title is required.');
+  if (!content) throw new Error('Post text is required.');
+  if (!category) throw new Error('Choose a valid post tag.');
+  if (!authorEmail) throw new Error('A post author is required.');
+
+  const user = await prisma.user.findFirst({
+    where: {
+      email: authorEmail,
+    },
+  });
+  if (!user) {
+    throw new Error(`Could not find user email ${authorEmail}`);
+  }
+
+  await prisma.post.create({
+    data: {
+      authorId: user.id,
+      title,
+      content,
+      category,
+      totalVotes: 0,
+    },
+  });
+
+  redirect('/forums');
 }
 
 /**

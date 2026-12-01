@@ -56,21 +56,36 @@
   text-transform: uppercase;
 }
 
-.campus,
-.resources,
+.campus {
+  background: #004b53;
+}
+
+.resources {
+  background: #fb4f14;
+}
+
 .important {
-  background: #00515a;
+  background: #ff0000;
 }
 
-.classes,
+.classes {
+  background: #c81e3b;
+}
+
 .events {
-  background: #cb1f3b;
+  background: #002d62;
 }
 
-.financial,
-.other,
+.financial {
+  background: #4cbb17;
+}
+
+.other {
+  background: #ffb612;
+}
+
 .sports {
-  background: #007b45;
+  background: #4f2683;
 }
 
 .title {
@@ -167,6 +182,34 @@
 
 .downArrow {
   transform: rotate(180deg);
+}
+
+.deletePostButton {
+  margin-top: 0.75rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #a71930;
+  border-radius: 6px;
+  color: #a71930;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.deletePostButton:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
+}
+
+.deletePostButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.deletePostError {
+  margin: 0.25rem 0 0;
+  color: #a71930;
+  font-weight: 700;
 }
 
 .content {
