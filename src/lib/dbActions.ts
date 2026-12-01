@@ -11,6 +11,10 @@ export type CommentActionState = {
   success?: string;
 };
 
+export type PostActionState = {
+  error?: string;
+};
+
 export async function createComment(
   postId: number,
   _previousState: CommentActionState,
@@ -109,6 +113,56 @@ export async function deleteComment(
   return {};
 }
 
+export async function deletePost(
+  postId: number,
+  _previousState: PostActionState,
+): Promise<PostActionState> {
+  void _previousState;
+
+  if (!Number.isInteger(postId) || postId < 1) {
+    return { error: 'This post could not be found.' };
+  }
+
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return { error: 'You must be signed in to delete a post.' };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+  if (!user) {
+    return { error: 'Your signed-in account could not be found.' };
+  }
+
+  const deleted = await prisma.$transaction(async (transaction) => {
+    const post = await transaction.post.findUnique({
+      where: { id: postId },
+      select: { authorId: true },
+    });
+    if (!post || post.authorId !== user.id) {
+      return false;
+    }
+
+    await transaction.comment.deleteMany({ where: { postId } });
+    await transaction.vote.deleteMany({ where: { postId } });
+    const result = await transaction.post.deleteMany({
+      where: { id: postId, authorId: user.id },
+    });
+    return result.count === 1;
+  });
+
+  if (!deleted) {
+    return { error: 'This post was not found or you cannot delete it.' };
+  }
+
+  revalidatePath('/forums');
+  revalidatePath(`/forums/${postId}`);
+  redirect('/forums');
+}
+
 export async function votePost(postId: number, val: -1 | 1) {
   const session = await auth();
   const email = session?.user?.email;
@@ -173,26 +227,35 @@ export async function votePost(postId: number, val: -1 | 1) {
 }
 
 export async function createPost(data: {title: string, content: string, category: string, authorEmail: string}) {
+  const title = typeof data?.title === 'string' ? data.title.trim() : '';
+  const content = typeof data?.content === 'string' ? data.content.trim() : '';
+  const category = Object.values(Category).find((value) => value === data?.category);
+  const authorEmail = typeof data?.authorEmail === 'string' ? data.authorEmail.trim() : '';
+
+  if (!title) throw new Error('A post title is required.');
+  if (!content) throw new Error('Post text is required.');
+  if (!category) throw new Error('Choose a valid post tag.');
+  if (!authorEmail) throw new Error('A post author is required.');
+
   const user = await prisma.user.findFirst({
     where: {
-      email: data.authorEmail,
-    }
+      email: authorEmail,
+    },
   });
-  if (user !== null) {
-    const post = await prisma.post.create({
-      data: {
-        authorId: user.id,
-        title: data.title,
-        content: data.content,
-        category: data.category as Category,
-        totalVotes: 0,
-      }
-    });
+  if (!user) {
+    throw new Error(`Could not find user email ${authorEmail}`);
   }
-  else {
-    Error(`Could not find user email ${data.authorEmail}`);
-  }
-  
+
+  await prisma.post.create({
+    data: {
+      authorId: user.id,
+      title,
+      content,
+      category,
+      totalVotes: 0,
+    },
+  });
+
   redirect('/forums');
 }
 
