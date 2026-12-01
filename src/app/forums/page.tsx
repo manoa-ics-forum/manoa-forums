@@ -20,16 +20,23 @@ const ForumsPage = async () => {
 
   const session = await auth();
   const userEmail = session?.user.email || "";
-  const votedPosts = await prisma.user.findUnique({
-    where: {email: userEmail},
-    select: { votes: true }
-  }) || null;
+  const signedInUser = userEmail
+    ? await prisma.user.findUnique({
+        where: { email: userEmail },
+        select: { votes: true },
+      })
+    : null;
 
   return(
     <main className={styles.page}>
       <section className={styles.postList} aria-label="Forum posts">
         {posts.map((post) => (
-          <PostComponent post={post} user={post.author} userVotedPost={{votes: votedPosts?.votes ?? [], email: userEmail}} key={post.id}/>
+          <PostComponent
+            post={post}
+            user={post.author}
+            userVotedPost={{ votes: signedInUser?.votes ?? [], email: userEmail }}
+            key={post.id}
+          />
         ))}
       </section>
     </main>
