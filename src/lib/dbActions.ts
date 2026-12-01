@@ -1,5 +1,5 @@
 'use server';
-import { Stuff, Prisma } from '@prisma/client';
+import { Post, Stuff, Prisma, Category, User } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -170,6 +170,30 @@ export async function votePost(postId: number, val: -1 | 1) {
 
   revalidatePath('/forums');
   revalidatePath(`/forums/${postId}`);
+}
+
+export async function createPost(data: {title: string, content: string, category: string, authorEmail: string}) {
+  const user = await prisma.user.findFirst({
+    where: {
+      email: data.authorEmail,
+    }
+  });
+  if (user !== null) {
+    const post = await prisma.post.create({
+      data: {
+        authorId: user.id,
+        title: data.title,
+        content: data.content,
+        category: data.category as Category,
+        totalVotes: 0,
+      }
+    });
+  }
+  else {
+    Error(`Could not find user email ${data.authorEmail}`);
+  }
+  
+  redirect('/forums');
 }
 
 /**
