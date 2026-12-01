@@ -1,0 +1,439 @@
+.page {
+  width: 100%;
+  flex: 1;
+  padding: clamp(1.5rem, 4vw, 3rem) 2rem;
+  background: #fff;
+}
+
+.post {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  padding: 0 0 2.5rem;
+}
+
+.backLink {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  color: #00733f;
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+.backLink:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 4px;
+}
+
+.postMeta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.author {
+  overflow: hidden;
+  color: #00733f;
+  font-size: clamp(1rem, 2.4vw, 1.5rem);
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.category {
+  min-width: 130px;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 900;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.campus {
+  background: #004b53;
+}
+
+.resources {
+  background: #fb4f14;
+}
+
+.important {
+  background: #ff0000;
+}
+
+.classes {
+  background: #c81e3b;
+}
+
+.events {
+  background: #002d62;
+}
+
+.financial {
+  background: #4cbb17;
+}
+
+.other {
+  background: #ffb612;
+}
+
+.sports {
+  background: #4f2683;
+}
+
+.title {
+  margin: 0;
+  padding: 1rem clamp(1rem, 4vw, 2rem);
+  background: #e6efeb;
+  color: #111;
+  font-size: clamp(1.8rem, 4.5vw, 3.25rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.voteCount {
+  display: inline-flex;
+  min-width: 120px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-top: 0.75rem;
+  padding: 0.1rem 0.65rem;
+  border-radius: 9px;
+  color: #fff;
+  background: #007b45;
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+.voteControls {
+  display: inline-flex;
+  min-width: 146px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.2rem;
+  padding: 0 0.45rem;
+  border-radius: 9px;
+  background: #007b45;
+  color: #fff;
+  font-size: 1.65rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.voteButton {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.voteButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.voteButton:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
+}
+
+.voteControls .voteCount {
+  min-width: 2ch;
+  justify-content: center;
+  margin: 0;
+  background: transparent;
+}
+
+.voteArrow {
+  width: 25px;
+  height: 25px;
+  overflow: visible;
+  fill: none;
+}
+
+.voteArrow path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.voteArrow.filled path {
+  fill: currentColor;
+}
+
+.downArrow {
+  transform: rotate(180deg);
+}
+
+.deletePostButton {
+  margin-top: 0.75rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #a71930;
+  border-radius: 6px;
+  color: #a71930;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.deletePostButton:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
+}
+
+.deletePostButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.deletePostError {
+  margin: 0.25rem 0 0;
+  color: #a71930;
+  font-weight: 700;
+}
+
+.content {
+  margin: 1rem 0 0;
+  color: #4a4a4a;
+  font-size: clamp(1.1rem, 2.5vw, 1.75rem);
+  font-weight: 750;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.discussion {
+  width: min(100%, 1200px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  margin: 0 auto;
+  padding: 2rem;
+  border-radius: 10px;
+  background: #e6efeb;
+}
+
+.discussion h2 {
+  margin: 0;
+  color: #111;
+  font-size: clamp(1.5rem, 3.5vw, 2.4rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.emptyDiscussion {
+  margin: 0;
+  color: #4a4a4a;
+  font-weight: 650;
+}
+
+.commentList {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  padding: 1rem;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.commentMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.commentAuthor {
+  color: #00733f;
+  font-weight: 800;
+}
+
+.commentContent {
+  margin: 0.5rem 0 0;
+  color: #222;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.commentForm {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #c5d6ce;
+}
+
+.commentLabel {
+  color: #111;
+  font-weight: 800;
+}
+
+.commentInput {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.75rem;
+  border: 1px solid #8a9b92;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  resize: vertical;
+}
+
+.commentInput:focus-visible,
+.submitComment:focus-visible,
+.signInPrompt a:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
+}
+
+.submitComment {
+  justify-self: start;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #00733f;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.submitComment:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.deleteComment {
+  margin-top: 0.4rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid #a71930;
+  border-radius: 6px;
+  background: #fff;
+  color: #a71930;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+li.comment:hover .deleteComment,
+.comment:focus-within .deleteComment {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.deleteComment:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
+}
+
+.deleteComment:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+/* Delete post button with similar styling to delete comment button */
+.deletePost {
+  margin-top: 1rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #a71930;
+  border-radius: 6px;
+  background: #fff;
+  color: #a71930;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.deletePost:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
+}
+
+.deletePost:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.formError,
+.formSuccess {
+  margin: 0;
+  font-weight: 700;
+}
+
+.formError {
+  color: #a71930;
+}
+
+.formSuccess {
+  color: #006b3f;
+}
+
+.signInPrompt {
+  margin: 0;
+  color: #4a4a4a;
+  font-weight: 650;
+}
+
+.signInPrompt a {
+  color: #00733f;
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 1.25rem 1rem;
+  }
+
+  .post {
+    padding-bottom: 1.75rem;
+  }
+
+  .postMeta {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .category {
+    min-width: 0;
+    padding: 0.3rem 0.8rem;
+  }
+
+  .discussion {
+    padding: 1.25rem;
+  }
+}
