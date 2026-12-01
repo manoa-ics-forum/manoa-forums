@@ -82,7 +82,12 @@ const PostPage = async ({ params }: PostPageProps) => {
           signedIn={Boolean(session?.user?.email)}
         />
         {(post.authorId === signedInUser?.id || signedInUser?.role === Role.ADMIN) && (
-          <DeletePostButton postId={postId} />
+          <div>
+            <Link className={styles.backLink} href={`/forums/${postId}/edit`}>
+              Edit post
+            </Link>
+            <DeletePostButton postId={postId} />
+          </div>
         )}
 
         <p className={styles.content}>{post.content}</p>
