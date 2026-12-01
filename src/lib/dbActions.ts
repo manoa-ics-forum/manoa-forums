@@ -1,6 +1,5 @@
 'use server';
 import { Stuff, Prisma, Role, Category } from '@prisma/client';
-import { Post, Stuff, Prisma, Category, User } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -161,24 +160,6 @@ export async function deletePost(
   });
 
   if (result.count !== 1) {
-  const deleted = await prisma.$transaction(async (transaction) => {
-    const post = await transaction.post.findUnique({
-      where: { id: postId },
-      select: { authorId: true },
-    });
-    if (!post || post.authorId !== user.id) {
-      return false;
-    }
-
-    await transaction.comment.deleteMany({ where: { postId } });
-    await transaction.vote.deleteMany({ where: { postId } });
-    const result = await transaction.post.deleteMany({
-      where: { id: postId, authorId: user.id },
-    });
-    return result.count === 1;
-  });
-
-  if (!deleted) {
     return { error: 'This post was not found or you cannot delete it.' };
   }
 
