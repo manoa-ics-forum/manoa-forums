@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { Role } from '@prisma/client';
 import { auth } from '@/lib/auth';
 import CommentForm from './CommentForm';
 import DeleteCommentButton from './DeleteCommentButton';
+import DeletePostButton from './DeletePostButton';
 import VoteControls from './VoteControls';
+import DeletePostButton from './DeletePostButton';
 import styles from './page.module.css';
 
 type PostPageProps = {
@@ -44,7 +47,7 @@ const PostPage = async ({ params }: PostPageProps) => {
   const signedInUser = session?.user?.email
     ? await prisma.user.findUnique({
         where: { email: session.user.email },
-        select: { id: true },
+        select: { id: true, role: true }, // Fetch role as well for admin specific actions
       })
     : null;
   const userVote = session?.user?.email
@@ -79,6 +82,18 @@ const PostPage = async ({ params }: PostPageProps) => {
           initialVoteCount={post.totalVotes}
           signedIn={Boolean(session?.user?.email)}
         />
+        {(post.authorId === signedInUser?.id || signedInUser?.role === Role.ADMIN) && (
+          <div>
+            <Link className={styles.backLink} href={`/forums/${postId}/edit`}>
+              Edit post
+            </Link>
+            <DeletePostButton postId={postId} />
+          </div>
+        )}
+
+        {post.authorId === signedInUser?.id && (
+          <DeletePostButton postId={postId} />
+        )}
 
         <p className={styles.content}>{post.content}</p>
       </article>
@@ -98,7 +113,7 @@ const PostPage = async ({ params }: PostPageProps) => {
                   </time>
                 </div>
                 <p className={styles.commentContent}>{comment.content}</p>
-                {comment.authorId === signedInUser?.id && (
+                {(comment.authorId === signedInUser?.id || signedInUser?.role === Role.ADMIN) && (
                   <DeleteCommentButton postId={postId} commentId={comment.id} />
                 )}
               </li>
