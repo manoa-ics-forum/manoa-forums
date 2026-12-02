@@ -7,7 +7,6 @@ import CommentForm from './CommentForm';
 import DeleteCommentButton from './DeleteCommentButton';
 import DeletePostButton from './DeletePostButton';
 import VoteControls from './VoteControls';
-import DeletePostButton from './DeletePostButton';
 import styles from './page.module.css';
 
 type PostPageProps = {
