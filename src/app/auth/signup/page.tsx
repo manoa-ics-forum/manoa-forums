@@ -18,12 +18,22 @@ import {
 import { createUser } from '@/lib/dbActions';
 
 type SignUpForm = {
+  username: string;
   email: string;
   password: string;
   confirmPassword: string;
 };
 
 const validationSchema = Yup.object({
+  username: Yup.string()
+    .trim()
+    .required('Username is required')
+    .min(3, 'Username must be at least 3 characters')
+    .max(30, 'Username must not exceed 30 characters')
+    .matches(
+      /^[a-zA-Z0-9_]+$/,
+      'Username can only contain letters, numbers, and underscores',
+    ),
   email: Yup.string()
     .required('Email is required')
     .email('Please enter a valid email address'),
@@ -64,6 +74,7 @@ const SignUp = () => {
 
       // Create a new account
       const result = await createUser({
+        username: data.username.trim(),
         email,
         password: data.password,
       });
@@ -135,6 +146,27 @@ const SignUp = () => {
                 )}
 
                 <Form onSubmit={handleSubmit(onSubmit)}>
+                  <Form.Group
+                    className="mb-3"
+                    controlId="signup-username"
+                  >
+                    <Form.Label>Username</Form.Label>
+                    <Form.Control
+                      type="text"
+                      placeholder="Choose a username"
+                      autoComplete="username"
+                      maxLength={30}
+                      isInvalid={!!errors.username}
+                      {...register('username')}
+                    />
+                    <Form.Control.Feedback type="invalid">
+                      {errors.username?.message}
+                    </Form.Control.Feedback>
+                    <Form.Text className="text-muted">
+                      Use 3–30 letters, numbers, or underscores.
+                    </Form.Text>
+                  </Form.Group>
+
                   <Form.Group
                     className="mb-3"
                     controlId="signup-email"

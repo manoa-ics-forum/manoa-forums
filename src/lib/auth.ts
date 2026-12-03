@@ -17,11 +17,10 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
   providers: [
     Credentials({
       credentials: {
-        email: { label: 'Email', type: 'email', placeholder: 'john@foo.com' },
+        email: { label: 'Email or Username', type: 'text', placeholder: 'john@foo.com or JohnDober' },
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
-        // Type guard for credentials
         if (
           !credentials ||
           typeof credentials.email !== 'string' ||
@@ -29,7 +28,15 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         ) {
           return null;
         }
-        const user = await prisma.user.findUnique({ where: { email: credentials.email } });
+
+        const identifier = credentials.email.trim();
+        if (!identifier) return null;
+
+        const user = await prisma.user.findUnique({
+          where: { email: identifier.toLowerCase() },
+        }) ?? await prisma.user.findUnique({
+          where: { username: identifier },
+        });
         if (!user || typeof user.password !== 'string') return null;
         const isValid = await bcrypt.compare(credentials.password, user.password);
         if (!isValid) return null;

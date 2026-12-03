@@ -368,13 +368,28 @@ export async function deleteStuff(id: number) {
 /**
  * Creates a new user in the database.
  * Validates credentials, hashes the password,
- * and handles duplicate email addresses.
+ * and handles duplicate email addresses and usernames.
  */
 export async function createUser(
-  credentials: { email: string; password: string },
+  credentials: { username: string; email: string; password: string },
 ): Promise<{ success: boolean; error?: string }> {
-  const email = credentials.email?.trim().toLowerCase();
-  const password = credentials.password;
+  const username = typeof credentials?.username === 'string'
+    ? credentials.username.trim()
+    : '';
+  const email = typeof credentials?.email === 'string'
+    ? credentials.email.trim().toLowerCase()
+    : '';
+  const password = credentials?.password;
+
+  if (
+    typeof username !== 'string'
+    || !/^[a-zA-Z0-9_]{3,30}$/.test(username)
+  ) {
+    return {
+      success: false,
+      error: 'Username must be 3-30 characters and contain only letters, numbers, or underscores.',
+    };
+  }
 
   // Validate email
   if (
@@ -412,15 +427,37 @@ export async function createUser(
       };
     }
 
+    const existingUsername = await prisma.user.findUnique({
+      where: { username },
+      select: { id: true },
+    });
+    if (existingUsername) {
+      return {
+        success: false,
+        error: 'That username is already taken.',
+      };
+    }
+
     // Hash the password before storing it
     const hashedPassword = await hash(password, 10);
 
-    // Create the user
-    await prisma.user.create({
-      data: {
-        email,
-        password: hashedPassword,
-      },
+    // Confirm the account exists before reporting success.
+    await prisma.$transaction(async (transaction) => {
+      await transaction.user.create({
+        data: {
+          email,
+          username,
+          password: hashedPassword,
+        },
+      });
+
+      const savedUser = await transaction.user.findUnique({
+        where: { email },
+        select: { id: true },
+      });
+      if (!savedUser) {
+        throw new Error('Account creation could not be verified.');
+      }
     });
 
     return { success: true };
@@ -432,7 +469,7 @@ export async function createUser(
     ) {
       return {
         success: false,
-        error: 'An account with this email already exists.',
+        error: 'That email or username is already in use.',
       };
     }
 

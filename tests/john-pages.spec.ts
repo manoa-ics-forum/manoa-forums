@@ -1,6 +1,18 @@
 import { test, expect } from './auth-utils';
 
 test.slow();
+
+test('can sign in with a username', async ({ page }) => {
+  const baseUrl = process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:3000';
+  await page.goto(`${baseUrl}/auth/signin`);
+  await page.locator('input[name="email"]').fill('JohnDober');
+  await page.locator('input[name="password"]').fill('changeme');
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+
+  await expect(page).toHaveURL(/\/forums\/?$/);
+  await expect(page.locator('.user-account-nav')).toContainText('JohnDober');
+});
+
 test('can authenticate a specific user', async ({ getUserPage }) => {
 
   // Call the getUserPage fixture with users signin info to get authenticated session for user
