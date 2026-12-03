@@ -88,7 +88,17 @@
   letter-spacing: -0.055em;
   line-height: 1.15;
   text-overflow: ellipsis;
+  text-decoration: none;
   white-space: nowrap;
+}
+
+.author:hover {
+  text-decoration: underline;
+}
+
+.author:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
 }
 
 .category {

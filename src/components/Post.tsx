@@ -48,22 +48,25 @@ const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: numb
         height={120}
         />
         <div className={styles.postContent}>
-        <Link
-            aria-label={`Read post: ${post.title}`}
-            className={styles.postSummary}
-            href={`/forums/${post.id}`}
-        >
             <span className={styles.postMeta}>
-            <span className={styles.author}>
-                {user.username}
+                <Link
+                    className={styles.author}
+                    href={`/profile/${encodeURIComponent(user.username)}`}
+                >
+                    {user.username}
+                </Link>
+                <span className={`${styles.category} ${styles[post.category]}`}>
+                    {post.category}
+                </span>
             </span>
-            <span className={`${styles.category} ${styles[post.category]}`}>
-                {post.category}
-            </span>
-            </span>
-            <span className={styles.title}>{post.title}</span>
-            <span className={styles.excerpt}>{post.content}</span>
-        </Link>
+            <Link
+                aria-label={`Read post: ${post.title}`}
+                className={styles.postSummary}
+                href={`/forums/${post.id}`}
+            >
+                <span className={styles.title}>{post.title}</span>
+                <span className={styles.excerpt}>{post.content}</span>
+            </Link>
         <div className={styles.votes}>
             <button
             aria-label="Upvote"

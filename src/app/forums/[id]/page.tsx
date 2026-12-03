@@ -67,7 +67,12 @@ const PostPage = async ({ params }: PostPageProps) => {
         </Link>
 
         <div className={styles.postMeta}>
-          <span className={styles.author}>{post.author.username}</span>
+          <Link
+            className={styles.author}
+            href={`/profile/${encodeURIComponent(post.author.username)}`}
+          >
+            {post.author.username}
+          </Link>
           <span className={`${styles.category} ${styles[post.category]}`}>
             {post.category}
           </span>
@@ -102,7 +107,12 @@ const PostPage = async ({ params }: PostPageProps) => {
             {post.comments.map((comment) => (
               <li className={styles.comment} key={comment.id}>
                 <div className={styles.commentMeta}>
-                  <span className={styles.commentAuthor}>{comment.author.username}</span>
+                  <Link
+                    className={styles.commentAuthor}
+                    href={`/profile/${encodeURIComponent(comment.author.username)}`}
+                  >
+                    {comment.author.username}
+                  </Link>
                   <time dateTime={comment.createdAt.toISOString()}>
                     {comment.createdAt.toLocaleString()}
                   </time>

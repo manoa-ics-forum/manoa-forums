@@ -21,6 +21,7 @@ model User {
   id          Int    @id @default(autoincrement())
   email       String @unique
   username    String @unique  @default(cuid())
+  profileImage String @default("/defaultProfiles/1.png")
   password    String
   role        Role   @default(USER)
   posts       Post[] @relation()

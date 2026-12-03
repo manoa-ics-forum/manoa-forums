@@ -1,6 +1,7 @@
 'use server';
 import { Post, Stuff, Prisma, Role, Category, User } from '@prisma/client';
 import { hash } from 'bcrypt';
+import { randomInt } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { prisma } from './prisma';
@@ -12,6 +13,11 @@ export type CommentActionState = {
 };
 
 export type PostActionState = {
+  error?: string;
+  success?: string;
+};
+
+export type ProfileActionState = {
   error?: string;
   success?: string;
 };
@@ -447,6 +453,7 @@ export async function createUser(
         data: {
           email,
           username,
+          profileImage: `/defaultProfiles/${randomInt(1, 7)}.png`,
           password: hashedPassword,
         },
       });
@@ -480,6 +487,71 @@ export async function createUser(
       error: 'Unable to create your account. Please try again.',
     };
   }
+}
+
+export async function updateUsername(
+  _previousState: ProfileActionState,
+  formData: FormData,
+): Promise<ProfileActionState> {
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return { error: 'You must be signed in to edit your profile.' };
+  }
+
+  const formUsername = formData.get('username');
+  if (typeof formUsername !== 'string') {
+    return { error: 'Enter a valid username.' };
+  }
+
+  const username = formUsername.trim();
+  if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
+    return {
+      error: 'Username must be 3-30 characters and contain only letters, numbers, or underscores.',
+    };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true, username: true },
+  });
+  if (!user) {
+    return { error: 'Your signed-in account could not be found.' };
+  }
+
+  if (user.username === username) {
+    return { success: 'Your username is already up to date.' };
+  }
+
+  const existingUser = await prisma.user.findUnique({
+    where: { username },
+    select: { id: true },
+  });
+  if (existingUser) {
+    return { error: 'That username is already taken.' };
+  }
+
+  try {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { username },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError
+      && error.code === 'P2002'
+    ) {
+      return { error: 'That username is already taken.' };
+    }
+
+    console.error('Profile update failed:', error);
+    return { error: 'Unable to update your profile. Please try again.' };
+  }
+
+  revalidatePath('/profile');
+  revalidatePath('/profile/[username]', 'page');
+  revalidatePath('/forums');
+  return { success: 'Username updated.' };
 }
 
 /**

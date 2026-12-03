@@ -60,16 +60,17 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         ...session,
         user: {
           ...session.user,
+          name: token.name ?? session.user.name,
           role: (token as { role?: string }).role,
         },
       };
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       // user is type: { id?: string; email?: string; name?: string; role?: string }
       if (user && typeof (user as { role?: string }).role === 'string') {
         token.role = (user as { role?: string }).role;
       }
-      if (token.email && token.name === token.email) {
+      if (token.email && (trigger === 'update' || token.name === token.email)) {
         const userRecord = await prisma.user.findUnique({
           where: { email: token.email },
           select: { username: true },
