@@ -87,7 +87,20 @@ const NavBar: React.FC = () => {
                 <NavDropdown
                   id="login-dropdown"
                   className="user-account-nav"
-                  title={accountName}
+                  title={
+                    <span className="d-inline-flex align-items-center gap-1">
+                      <Image
+                        alt=""
+                        className="rounded-circle"
+                        height={24}
+                        src={session.user.image ?? '/defaultProfiles/1.png'}
+                        style={{ objectFit: 'cover', border: '1px solid white' }}
+                        unoptimized={(session.user.image ?? '').startsWith('data:')}
+                        width={24}
+                      />
+                      {accountName}
+                    </span>
+                  }
                 >
                   <NavDropdown.Item id="login-dropdown-view-profile" href="/profile">
                     <Person />

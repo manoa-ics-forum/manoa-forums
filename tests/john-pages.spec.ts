@@ -11,6 +11,7 @@ test('can sign in with a username', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/forums\/?$/);
   await expect(page.locator('.user-account-nav')).toContainText('JohnDober');
+  await expect(page.locator('.user-account-nav img')).toBeVisible();
 });
 
 test('can view own profile from the account menu', async ({ page }) => {

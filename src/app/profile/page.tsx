@@ -34,6 +34,7 @@ const ProfilePage = async () => {
                 height={80}
                 src={user.profileImage}
                 style={{ objectFit: 'cover' }}
+                unoptimized={user.profileImage.startsWith('data:')}
                 width={80}
               />
               <div>

@@ -489,7 +489,7 @@ export async function createUser(
   }
 }
 
-export async function updateUsername(
+export async function updateProfile(
   _previousState: ProfileActionState,
   formData: FormData,
 ): Promise<ProfileActionState> {
@@ -513,28 +513,58 @@ export async function updateUsername(
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, username: true },
+    select: { id: true, username: true, profileImage: true },
   });
   if (!user) {
     return { error: 'Your signed-in account could not be found.' };
   }
 
-  if (user.username === username) {
-    return { success: 'Your username is already up to date.' };
+  let nextProfileImage = user.profileImage;
+  const upload = formData.get('profileUpload');
+
+  if (upload instanceof File && upload.size > 0) {
+    if (upload.size > 2 * 1024 * 1024) {
+      return { error: 'Profile pictures must be 2 MB or smaller.' };
+    }
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(upload.type)) {
+      return { error: 'Profile pictures must be PNG, JPEG, or WebP images.' };
+    }
+
+    const bytes = Buffer.from(await upload.arrayBuffer());
+    nextProfileImage = `data:${upload.type};base64,${bytes.toString('base64')}`;
+  } else {
+    const selectedProfile = formData.get('profileImage');
+    if (typeof selectedProfile === 'string') {
+      if (!/^\/defaultProfiles\/[1-6]\.png$/.test(selectedProfile)) {
+        return { error: 'Please choose one of the numbered default profile pictures.' };
+      }
+      nextProfileImage = selectedProfile;
+    }
   }
 
-  const existingUser = await prisma.user.findUnique({
-    where: { username },
-    select: { id: true },
-  });
-  if (existingUser) {
-    return { error: 'That username is already taken.' };
+  if (user.username !== username) {
+    const existingUser = await prisma.user.findUnique({
+      where: { username },
+      select: { id: true },
+    });
+    if (existingUser) {
+      return { error: 'That username is already taken.' };
+    }
+  }
+
+  const usernameChanged = user.username !== username;
+  const imageChanged = user.profileImage !== nextProfileImage;
+  if (!usernameChanged && !imageChanged) {
+    return { success: 'Your profile is already up to date.' };
   }
 
   try {
     await prisma.user.update({
       where: { id: user.id },
-      data: { username },
+      data: {
+        ...(usernameChanged ? { username } : {}),
+        ...(imageChanged ? { profileImage: nextProfileImage } : {}),
+      },
     });
   } catch (error) {
     if (
@@ -551,7 +581,7 @@ export async function updateUsername(
   revalidatePath('/profile');
   revalidatePath('/profile/[username]', 'page');
   revalidatePath('/forums');
-  return { success: 'Username updated.' };
+  return { success: 'Profile updated.' };
 }
 
 /**

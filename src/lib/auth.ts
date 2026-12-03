@@ -45,6 +45,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
           id: user.id.toString(),
           email: user.email,
           name: user.username,
+          image: user.profileImage,
           role: user.role,
         };
       },
@@ -61,6 +62,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         user: {
           ...session.user,
           name: token.name ?? session.user.name,
+          image: token.picture ?? session.user.image,
           role: (token as { role?: string }).role,
         },
       };
@@ -70,12 +72,18 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
       if (user && typeof (user as { role?: string }).role === 'string') {
         token.role = (user as { role?: string }).role;
       }
-      if (token.email && (trigger === 'update' || token.name === token.email)) {
+      if (user && typeof user.image === 'string') {
+        token.picture = user.image;
+      }
+      if (token.email && (trigger === 'update' || token.name === token.email || !token.picture)) {
         const userRecord = await prisma.user.findUnique({
           where: { email: token.email },
-          select: { username: true },
+          select: { username: true, profileImage: true },
         });
-        if (userRecord) token.name = userRecord.username;
+        if (userRecord) {
+          token.name = userRecord.username;
+          token.picture = userRecord.profileImage;
+        }
       }
       return token;
     },
