@@ -10,9 +10,7 @@ const NavBar: React.FC = () => {
   const { data: session, status } = useSession();
   const pathName = usePathname();
   if (status === 'loading') return null;
-  const currentUser = session?.user?.email;
-  const accountName = session?.user?.name || currentUser;
-  const role = session?.user?.role;
+  const accountName = session?.user?.name || session?.user?.email;
   const navButtonGroupStyle: React.CSSProperties = {
     backgroundColor: '#01723E',
     borderRadius: '9999px',
@@ -55,14 +53,7 @@ const NavBar: React.FC = () => {
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">
-          <Nav className="me-auto justify-content-start">
-            {currentUser && role === 'ADMIN' && (
-              <Nav.Link id="admin-stuff-nav" href="/admin" active={pathName === '/admin'}>
-                Admin
-              </Nav.Link>
-            )}
-          </Nav>
-          <Nav>
+          <Nav className="ms-auto">
             {session ? (
               <div style={navButtonGroupStyle}>
                 <Nav.Link

@@ -90,10 +90,6 @@ const PostPage = async ({ params }: PostPageProps) => {
           </div>
         )}
 
-        {post.authorId === signedInUser?.id && (
-          <DeletePostButton postId={postId} />
-        )}
-
         <p className={styles.content}>{post.content}</p>
       </article>
 
