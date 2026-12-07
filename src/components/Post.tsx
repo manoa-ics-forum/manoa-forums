@@ -60,6 +60,9 @@ const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: numb
             <span className={`${styles.category} ${styles[post.category]}`}>
                 {post.category}
             </span>
+	    <span className={`${styles.date}`}> 
+	    	Created: {post.createdAt.getMonth()+1}/{post.createdAt.getDate()}/{post.createdAt.getFullYear()} 
+	    </span>
             </span>
             <span className={styles.title}>{post.title}</span>
             <span className={styles.excerpt}>{post.content}</span>
