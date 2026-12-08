@@ -14,6 +14,18 @@ test('can sign in with a username', async ({ page }) => {
   await expect(page.locator('.user-account-nav img')).toBeVisible();
 });
 
+test('can sign in with an email and see the username in the navbar', async ({ page }) => {
+  const baseUrl = process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:3000';
+  await page.goto(`${baseUrl}/auth/signin`);
+  await page.locator('input[name="email"]').fill('john@foo.com');
+  await page.locator('input[name="password"]').fill('changeme');
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+
+  await expect(page).toHaveURL(/\/forums\/?$/);
+  await expect(page.locator('.user-account-nav')).toContainText('JohnDober');
+  await expect(page.locator('.user-account-nav')).not.toContainText('john@foo.com');
+});
+
 test('can view own profile from the account menu', async ({ page }) => {
   const baseUrl = process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:3000';
   await page.goto(`${baseUrl}/auth/signin`);

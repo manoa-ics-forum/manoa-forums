@@ -83,6 +83,9 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
       if (user && typeof (user as { role?: string }).role === 'string') {
         token.role = (user as { role?: string }).role;
       }
+      if (user && typeof user.name === 'string') {
+        token.name = user.name;
+      }
       if (user && typeof user.image === 'string') {
         token.picture = getSessionImage(user.image) ?? '/defaultProfiles/1.png';
       }
