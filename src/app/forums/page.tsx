@@ -20,6 +20,9 @@ const ForumsPage = async () => {
       author: {
         select: {id: true, username: true, profileImage: true, flair: true, flairColor: true},
       },
+      _count: {
+        select: { attachments: true },
+      },
     },
   });
 
@@ -41,6 +44,7 @@ const ForumsPage = async () => {
           userVotedPost: { votes: signedInUser?.votes ?? [], email: userEmail },
           createdAt: post.createdAt.toISOString(),
           relativeCreatedAt: formatRelativePostDate(post.createdAt),
+          attachmentCount: post._count.attachments,
         }))}
       />
     </main>

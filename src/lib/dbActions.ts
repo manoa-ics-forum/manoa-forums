@@ -1,5 +1,5 @@
 'use server';
-import { Post, Stuff, Prisma, Role, Category, User } from '@prisma/client';
+import { Stuff, Prisma, Role, Category } from '@prisma/client';
 import { compare, hash } from 'bcrypt';
 import { randomInt } from 'node:crypto';
 import { redirect } from 'next/navigation';
@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { prisma } from './prisma';
 import { auth, signOut } from '@/lib/auth';
 import { isValidFlairColor } from './flairColor';
+import { validatePostAttachments } from './postAttachments';
 
 export type CommentActionState = {
   error?: string;
@@ -316,26 +317,30 @@ export async function votePost(postId: number, val: -1 | 1) {
   revalidatePath(`/forums/${postId}`);
 }
 
-export async function createPost(data: {title: string, content: string, category: string, authorEmail: string}) {
+export async function createPost(data: {
+  title: string;
+  content: string;
+  category: string;
+  attachments?: unknown;
+}) {
   const title = typeof data?.title === 'string' ? data.title.trim() : '';
   const content = typeof data?.content === 'string' ? data.content.trim() : '';
   const category = Object.values(Category).find((value) => value === data?.category);
-  const authorEmail = typeof data?.authorEmail === 'string' ? data.authorEmail.trim() : '';
 
   if (!title) throw new Error('A post title is required.');
   if (!content) throw new Error('Post text is required.');
   if (!category) throw new Error('Choose a valid post tag.');
-  if (!authorEmail) throw new Error('A post author is required.');
 
-  const user = await prisma.user.findFirst({
-    where: {
-      email: authorEmail,
-    },
-  });
+  const session = await auth();
+  const authorEmail = session?.user?.email;
+  if (!authorEmail) throw new Error('You must be signed in to create a post.');
+
+  const user = await prisma.user.findUnique({ where: { email: authorEmail } });
   if (!user) {
-    throw new Error(`Could not find user email ${authorEmail}`);
+    throw new Error('Your signed-in account could not be found.');
   }
 
+  const attachments = validatePostAttachments(data?.attachments);
   await prisma.post.create({
     data: {
       authorId: user.id,
@@ -343,9 +348,13 @@ export async function createPost(data: {title: string, content: string, category
       content,
       category,
       totalVotes: 0,
+      attachments: {
+        create: attachments,
+      },
     },
   });
 
+  revalidatePath('/forums');
   redirect('/forums');
 }
 

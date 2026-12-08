@@ -13,7 +13,6 @@ export const CreatePostSchema = Yup.object({
   category: Yup.string()
     .oneOf(['CAMPUS', 'CLASSES', 'EVENTS', 'FINANCIAL', 'IMPORTANT', 'OTHER', 'RESOURCES', 'SPORTS'], 'Choose a tag.')
     .required('Choose a tag.'),
-  authorEmail: Yup.string().required(),
 });
 
 export const EditStuffSchema = Yup.object({
