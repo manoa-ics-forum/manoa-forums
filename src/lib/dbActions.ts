@@ -5,7 +5,7 @@ import { randomInt } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { prisma } from './prisma';
-import { auth } from '@/lib/auth';
+import { auth, signOut } from '@/lib/auth';
 import { isValidFlairColor } from './flairColor';
 
 export type CommentActionState = {
@@ -731,6 +731,7 @@ export async function deleteAccount(
   revalidatePath('/profile');
   revalidatePath('/profile/[username]', 'page');
 
+  await signOut({ redirectTo: '/auth/signup' });
   return { success: 'Your account was deleted.' };
 }
 

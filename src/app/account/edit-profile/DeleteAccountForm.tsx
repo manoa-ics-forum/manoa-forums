@@ -1,28 +1,12 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { signOut } from 'next-auth/react';
+import { useActionState } from 'react';
 import { deleteAccount, type DeleteAccountActionState } from '@/lib/dbActions';
 
 const initialState: DeleteAccountActionState = {};
 
 const DeleteAccountForm = () => {
   const [state, formAction, isPending] = useActionState(deleteAccount, initialState);
-  const [signOutError, setSignOutError] = useState(false);
-  const handledSuccess = useRef(false);
-
-  useEffect(() => {
-    if (!state.success || handledSuccess.current) return;
-    handledSuccess.current = true;
-
-    void signOut({ redirect: false })
-      .then(() => window.location.assign('/auth/signup'))
-      .catch((error: unknown) => {
-        console.error('Account was deleted, but sign-out failed:', error);
-        setSignOutError(true);
-      });
-  }, [state.success]);
 
   return (
     <section className="card border-danger mt-4">
@@ -63,11 +47,6 @@ const DeleteAccountForm = () => {
             />
           </div>
           {state.error && <p className="alert alert-danger" role="alert">{state.error}</p>}
-          {signOutError && (
-            <p className="alert alert-warning" role="alert">
-              Your account was deleted, but sign-out failed. Please <Link href="/auth/signout">sign out</Link>.
-            </p>
-          )}
           <button className="btn btn-danger" disabled={isPending} type="submit">
             {isPending ? 'Deleting account...' : 'Permanently Delete Account'}
           </button>
