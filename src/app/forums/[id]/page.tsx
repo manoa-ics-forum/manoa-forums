@@ -68,13 +68,19 @@ const PostPage = async ({ params }: PostPageProps) => {
         </Link>
 
         <div className={styles.postMeta}>
-          <Link
-            className={styles.author}
-            href={`/profile/${encodeURIComponent(post.author.username)}`}
-          >
-            {post.author.username}
-          </Link>
-          <UserFlair color={post.author.flairColor} flair={post.author.flair} />
+          {post.author ? (
+            <>
+              <Link
+                className={styles.author}
+                href={`/profile/${encodeURIComponent(post.author.username)}`}
+              >
+                {post.author.username}
+              </Link>
+              <UserFlair color={post.author.flairColor} flair={post.author.flair} />
+            </>
+          ) : (
+            <span className={styles.author}>Deleted user</span>
+          )}
           <span className={`${styles.category} ${styles[post.category]}`}>
             {post.category}
           </span>
@@ -109,16 +115,22 @@ const PostPage = async ({ params }: PostPageProps) => {
             {post.comments.map((comment) => (
               <li className={styles.comment} key={comment.id}>
                 <div className={styles.commentMeta}>
-                  <Link
-                    className={styles.commentAuthor}
-                    href={`/profile/${encodeURIComponent(comment.author.username)}`}
-                  >
-                    {comment.author.username}
-                  </Link>
-                  <UserFlair
-                    color={comment.author.flairColor}
-                    flair={comment.author.flair}
-                  />
+                  {comment.author ? (
+                    <>
+                      <Link
+                        className={styles.commentAuthor}
+                        href={`/profile/${encodeURIComponent(comment.author.username)}`}
+                      >
+                        {comment.author.username}
+                      </Link>
+                      <UserFlair
+                        color={comment.author.flairColor}
+                        flair={comment.author.flair}
+                      />
+                    </>
+                  ) : (
+                    <span className={styles.commentAuthor}>Deleted user</span>
+                  )}
                   <time dateTime={comment.createdAt.toISOString()}>
                     {comment.createdAt.toLocaleString()}
                   </time>

@@ -18,7 +18,7 @@ const categoryIcons: Record<Post['category'], string> = {
     sports: '/sportsTag.png',
 };
 
-const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: number, username: string, flair: string, flairColor: string}, userVotedPost: {votes: Vote[], email: string}}) => {
+const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: number, username: string, flair: string, flairColor: string} | null, userVotedPost: {votes: Vote[], email: string}}) => {
     const [voteTotal, setPostValue] = useState(post.totalVotes);
     const [userVote, setuserVote] = useState<-1 | 0 | 1>(
         (userVotedPost?.votes.find(votedPost => votedPost.postId === post.id)?.value ?? 0) as -1 | 0 | 1
@@ -50,13 +50,19 @@ const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: numb
         />
         <div className={styles.postContent}>
             <span className={styles.postMeta}>
-                <Link
-                    className={styles.author}
-                    href={`/profile/${encodeURIComponent(user.username)}`}
-                >
-                    {user.username}
-                </Link>
-                <UserFlair color={user.flairColor} flair={user.flair} />
+                {user ? (
+                    <>
+                        <Link
+                            className={styles.author}
+                            href={`/profile/${encodeURIComponent(user.username)}`}
+                        >
+                            {user.username}
+                        </Link>
+                        <UserFlair color={user.flairColor} flair={user.flair} />
+                    </>
+                ) : (
+                    <span className={styles.author}>Deleted user</span>
+                )}
                 <span className={`${styles.category} ${styles[post.category]}`}>
                     {post.category}
                 </span>
