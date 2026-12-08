@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     return new Response('User not found', { status: 404 });
   }
 
-  if (/^\/defaultProfiles\/[1-6]\.png$/.test(user.profileImage)) {
+  if (/^\/defaultProfiles\/(?:[1-6]|john|admin)\.png$/.test(user.profileImage)) {
     return Response.redirect(new URL(user.profileImage, request.url));
   }
 
