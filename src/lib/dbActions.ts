@@ -148,6 +148,58 @@ export async function deleteComment(
   return {};
 }
 
+export async function editComment(
+  postId: number,
+  commentId: number,
+  _previousState: CommentActionState,
+  formData: FormData,
+): Promise<CommentActionState> {
+  void _previousState;
+
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return { error: 'You must be signed in to edit a comment.' };
+  }
+
+  if (
+    !Number.isInteger(postId)
+    || postId < 1
+    || !Number.isInteger(commentId)
+    || commentId < 1
+  ) {
+    return { error: 'This comment could not be found.' };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { role: true },
+  });
+  if (!user || user.role !== Role.ADMIN) {
+    return { error: 'Only admins can edit comments.' };
+  }
+
+  const content = formData.get('content');
+  if (typeof content !== 'string' || !content.trim()) {
+    return { error: 'Enter a comment before saving.' };
+  }
+  const trimmedContent = content.trim();
+  if (trimmedContent.length > 2000) {
+    return { error: 'Comments must be 2000 characters or fewer.' };
+  }
+
+  const result = await prisma.comment.updateMany({
+    where: { id: commentId, postId },
+    data: { content: trimmedContent },
+  });
+  if (result.count !== 1) {
+    return { error: 'This comment could not be found.' };
+  }
+
+  revalidatePath(`/forums/${postId}`);
+  return { success: 'Comment updated.' };
+}
+
 /**
  * Deletes a post from the database
  * Only allows authors of a post to delete a post
@@ -577,6 +629,25 @@ export async function updateProfile(
     return { error: 'You must be signed in to edit your profile.' };
   }
 
+  const currentUser = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true, role: true },
+  });
+  if (!currentUser) {
+    return { error: 'Your signed-in account could not be found.' };
+  }
+
+  const targetUserIdValue = formData.get('targetUserId');
+  const targetUserId = typeof targetUserIdValue === 'string'
+    ? Number(targetUserIdValue)
+    : currentUser.id;
+  if (!Number.isInteger(targetUserId) || targetUserId < 1) {
+    return { error: 'This profile could not be found.' };
+  }
+  if (targetUserId !== currentUser.id && currentUser.role !== Role.ADMIN) {
+    return { error: 'Only admins can edit another user\'s profile.' };
+  }
+
   const formUsername = formData.get('username');
   if (typeof formUsername !== 'string') {
     return { error: 'Enter a valid username.' };
@@ -647,7 +718,7 @@ export async function updateProfile(
   }
 
   const user = await prisma.user.findUnique({
-    where: { email },
+    where: { id: targetUserId },
     select: {
       id: true,
       username: true,
@@ -738,7 +809,43 @@ export async function updateProfile(
   revalidatePath('/profile');
   revalidatePath('/profile/[username]', 'page');
   revalidatePath('/forums');
+  revalidatePath('/admin/users');
   return { success: 'Profile updated.' };
+}
+
+export async function promoteUserToAdmin(
+  userId: number,
+  _previousState: ProfileActionState,
+): Promise<ProfileActionState> {
+  void _previousState;
+
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return { error: 'You must be signed in to manage roles.' };
+  }
+  if (!Number.isInteger(userId) || userId < 1) {
+    return { error: 'This user could not be found.' };
+  }
+
+  const currentUser = await prisma.user.findUnique({
+    where: { email },
+    select: { role: true },
+  });
+  if (!currentUser || currentUser.role !== Role.ADMIN) {
+    return { error: 'Only admins can grant admin access.' };
+  }
+
+  const result = await prisma.user.updateMany({
+    where: { id: userId, role: Role.USER },
+    data: { role: Role.ADMIN },
+  });
+  if (result.count !== 1) {
+    return { error: 'This user was not found or is already an admin.' };
+  }
+
+  revalidatePath('/admin/users');
+  return { success: 'Admin access granted.' };
 }
 
 export async function deleteAccount(

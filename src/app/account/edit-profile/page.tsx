@@ -2,33 +2,71 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { Role } from '@prisma/client';
 import DeleteAccountForm from './DeleteAccountForm';
 import EditProfileForm from './EditProfileForm';
 
-const EditProfilePage = async () => {
+type EditProfilePageProps = {
+  searchParams: Promise<{ username?: string }>;
+};
+
+const EditProfilePage = async ({ searchParams }: EditProfilePageProps) => {
+  const { username } = await searchParams;
   const session = await auth();
   const email = session?.user?.email;
   if (!email) {
     redirect('/auth/signin');
   }
 
-  const user = await prisma.user.findUnique({
+  const currentUser = await prisma.user.findUnique({
     where: { email },
-    select: {
-      username: true,
-      profileImage: true,
-      flair: true,
-      flairColor: true,
-      bio: true,
-      major: true,
-      graduationYear: true,
-      location: true,
-      website: true,
-    },
+    select: { id: true, role: true },
   });
-  if (!user) {
+  if (!currentUser) {
+    redirect('/auth/signin');
+  }
+  if (username && currentUser.role !== Role.ADMIN) {
+    redirect('/not-authorized');
+  }
+
+  const targetUser = username
+    ? await prisma.user.findUnique({
+        where: { username },
+        select: {
+          id: true,
+          username: true,
+          profileImage: true,
+          flair: true,
+          flairColor: true,
+          bio: true,
+          major: true,
+          graduationYear: true,
+          location: true,
+          website: true,
+        },
+      })
+    : await prisma.user.findUnique({
+        where: { id: currentUser.id },
+        select: {
+          id: true,
+          username: true,
+          profileImage: true,
+          flair: true,
+          flairColor: true,
+          bio: true,
+          major: true,
+          graduationYear: true,
+          location: true,
+          website: true,
+        },
+      });
+
+  if (!targetUser) {
     notFound();
   }
+
+  const isOwnProfile = targetUser.id === currentUser.id;
+  const profileLink = `/profile/${encodeURIComponent(targetUser.username)}`;
 
   return (
     <main className="container py-5">
@@ -39,28 +77,28 @@ const EditProfilePage = async () => {
               className="card-header text-white py-3"
               style={{ backgroundColor: '#075338' }}
             >
-              <h1 className="h3 mb-0">Edit Profile</h1>
+              <h1 className="h3 mb-0">{isOwnProfile ? 'Edit Profile' : `Edit ${targetUser.username}'s Profile`}</h1>
             </header>
             <div className="card-body p-4">
               <EditProfileForm
-                username={user.username}
-                profileImage={user.profileImage}
-                flair={user.flair}
-                flairColor={user.flairColor}
-                bio={user.bio}
-                major={user.major}
-                graduationYear={user.graduationYear}
-                location={user.location}
-                website={user.website}
+                userId={targetUser.id}
+                isOwnProfile={isOwnProfile}
+                username={targetUser.username}
+                profileImage={targetUser.profileImage}
+                flair={targetUser.flair}
+                flairColor={targetUser.flairColor}
+                bio={targetUser.bio}
+                major={targetUser.major}
+                graduationYear={targetUser.graduationYear}
+                location={targetUser.location}
+                website={targetUser.website}
               />
             </div>
             <footer className="card-footer bg-white">
-              <Link href={`/profile/${encodeURIComponent(user.username)}`}>
-                View public profile
-              </Link>
+              <Link href={profileLink}>View public profile</Link>
             </footer>
           </section>
-          <DeleteAccountForm />
+          {isOwnProfile && <DeleteAccountForm />}
         </div>
       </div>
     </main>

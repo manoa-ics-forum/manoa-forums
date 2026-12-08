@@ -12,6 +12,8 @@ import { updateProfile, type ProfileActionState } from '@/lib/dbActions';
 const initialState: ProfileActionState = {};
 
 type EditProfileFormProps = {
+  userId: number;
+  isOwnProfile: boolean;
   username: string;
   profileImage: string;
   flair: string;
@@ -24,6 +26,8 @@ type EditProfileFormProps = {
 };
 
 const EditProfileForm = ({
+  userId,
+  isOwnProfile,
   username,
   profileImage,
   flair,
@@ -52,19 +56,25 @@ const EditProfileForm = ({
     if (!state.success || handledSuccessState.current === state) return;
     handledSuccessState.current = state;
 
+    if (!isOwnProfile) {
+      router.refresh();
+      return;
+    }
+
     void update({})
       .then(() => router.refresh())
       .catch((error: unknown) => {
         console.error('Failed to refresh the session after updating the profile:', error);
         setSessionUpdateError(true);
       });
-  }, [router, state, update]);
+  }, [isOwnProfile, router, state, update]);
 
   return (
     <form
       action={formAction}
       onSubmit={() => setSessionUpdateError(false)}
     >
+      <input name="targetUserId" type="hidden" value={userId} />
       <fieldset className="mb-4">
         <legend className="form-label fw-bold">Profile picture</legend>
         <div className="d-flex flex-wrap gap-3 mb-3">
@@ -267,7 +277,7 @@ const EditProfileForm = ({
         </button>
         <Link
           className="btn btn-outline-secondary"
-          href={`/profile/${encodeURIComponent(username)}`}
+          href={isOwnProfile ? `/profile/${encodeURIComponent(username)}` : '/admin/users'}
         >
           Cancel
         </Link>

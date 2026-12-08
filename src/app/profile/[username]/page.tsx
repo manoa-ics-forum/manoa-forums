@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { Role } from '@prisma/client';
 import UserFlair from '@/components/UserFlair';
 import styles from './page.module.css';
 
@@ -43,6 +44,7 @@ const PublicProfilePage = async ({ params }: PublicProfilePageProps) => {
   }
 
   const isOwnProfile = session?.user?.email === user.email;
+  const isAdmin = session?.user?.role === Role.ADMIN;
   const totalVotes = user.posts.reduce((total, post) => total + post.totalVotes, 0);
 
   return (
@@ -80,8 +82,13 @@ const PublicProfilePage = async ({ params }: PublicProfilePageProps) => {
                 <span className={styles.statLabel}>Votes received</span>
               </div>
             </div>
-            {isOwnProfile && (
-              <Link className={styles.editProfile} href="/account/edit-profile">
+            {(isOwnProfile || isAdmin) && (
+              <Link
+                className={styles.editProfile}
+                href={isOwnProfile
+                  ? '/account/edit-profile'
+                  : `/account/edit-profile?username=${encodeURIComponent(user.username)}`}
+              >
                 Edit Profile
               </Link>
             )}

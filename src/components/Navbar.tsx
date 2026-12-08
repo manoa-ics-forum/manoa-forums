@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
 import { BoxArrowRight, Lock, Person } from 'react-bootstrap-icons';
+import { Role } from '@prisma/client';
 
 const NavBar: React.FC = () => {
   const { data: session, status } = useSession();
@@ -109,6 +110,11 @@ const NavBar: React.FC = () => {
                     <Lock />
                     Change Password
                   </NavDropdown.Item>
+                  {session.user.role === Role.ADMIN && (
+                    <NavDropdown.Item href="/admin/users">
+                      Manage Users
+                    </NavDropdown.Item>
+                  )}
                 </NavDropdown>
               </div>
             ) : (

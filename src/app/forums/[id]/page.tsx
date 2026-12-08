@@ -6,6 +6,7 @@ import { Role } from '@prisma/client';
 import { auth } from '@/lib/auth';
 import UserFlair from '@/components/UserFlair';
 import CommentForm from './CommentForm';
+import EditCommentForm from './EditCommentForm';
 import DeleteCommentButton from './DeleteCommentButton';
 import DeletePostButton from './DeletePostButton';
 import ReplyForm from './ReplyForm';
@@ -122,7 +123,16 @@ const PostPage = async ({ params }: PostPageProps) => {
           {formatRelativePostDate(comment.createdAt)}
         </time>
       </div>
-      <p className={styles.commentContent}>{comment.content}</p>
+      {signedInUser?.role === Role.ADMIN ? (
+        <EditCommentForm
+          key={`${comment.id}-${comment.content}`}
+          postId={postId}
+          commentId={comment.id}
+          content={comment.content}
+        />
+      ) : (
+        <p className={styles.commentContent}>{comment.content}</p>
+      )}
       <div className={styles.commentActions}>
         {session?.user?.email ? (
           <ReplyForm
