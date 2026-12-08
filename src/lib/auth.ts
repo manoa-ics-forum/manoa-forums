@@ -4,6 +4,11 @@ import Credentials from 'next-auth/providers/credentials';
 import { prisma } from './prisma';
 import bcrypt from 'bcrypt';
 
+const getSessionImage = (image: unknown) =>
+  typeof image === 'string' && !image.startsWith('data:')
+    ? image
+    : undefined;
+
 declare module 'next-auth' {
   interface Session {
     user: {
@@ -62,18 +67,24 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         user: {
           ...session.user,
           name: token.name ?? session.user.name,
-          image: token.picture ?? session.user.image,
+          image:
+            getSessionImage(token.picture)
+            ?? getSessionImage(session.user.image)
+            ?? '/defaultProfiles/1.png',
           role: (token as { role?: string }).role,
         },
       };
     },
     async jwt({ token, user, trigger }) {
       // user is type: { id?: string; email?: string; name?: string; role?: string }
+      if (typeof token.picture === 'string' && token.picture.startsWith('data:')) {
+        delete token.picture;
+      }
       if (user && typeof (user as { role?: string }).role === 'string') {
         token.role = (user as { role?: string }).role;
       }
       if (user && typeof user.image === 'string') {
-        token.picture = user.image;
+        token.picture = getSessionImage(user.image) ?? '/defaultProfiles/1.png';
       }
       if (token.email && (trigger === 'update' || token.name === token.email || !token.picture)) {
         const userRecord = await prisma.user.findUnique({
@@ -82,7 +93,9 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         });
         if (userRecord) {
           token.name = userRecord.username;
-          token.picture = userRecord.profileImage;
+          token.picture =
+            getSessionImage(userRecord.profileImage)
+            ?? '/defaultProfiles/1.png';
         }
       }
       return token;
