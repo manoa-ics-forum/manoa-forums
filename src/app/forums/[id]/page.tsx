@@ -115,8 +115,11 @@ const PostPage = async ({ params }: PostPageProps) => {
         ) : (
           <span className={styles.commentAuthor}>Deleted user</span>
         )}
-        <time dateTime={comment.createdAt.toISOString()}>
-          {comment.createdAt.toLocaleString()}
+        <time
+          dateTime={comment.createdAt.toISOString()}
+          title={formatPostDateTitle(comment.createdAt)}
+        >
+          {formatRelativePostDate(comment.createdAt)}
         </time>
       </div>
       <p className={styles.commentContent}>{comment.content}</p>
