@@ -21,7 +21,7 @@ const ForumsPage = async () => {
         select: {id: true, username: true, profileImage: true, flair: true, flairColor: true},
       },
       _count: {
-        select: { attachments: true },
+        select: { attachments: true, comments: true },
       },
     },
   });
@@ -45,6 +45,7 @@ const ForumsPage = async () => {
           createdAt: post.createdAt.toISOString(),
           relativeCreatedAt: formatRelativePostDate(post.createdAt),
           attachmentCount: post._count.attachments,
+          commentCount: post._count.comments,
         }))}
       />
     </main>

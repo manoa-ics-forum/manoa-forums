@@ -211,7 +211,9 @@ const PostPage = async ({ params }: PostPageProps) => {
       </article>
 
       <section className={styles.discussion} aria-labelledby="discussion-heading">
-        <h2 id="discussion-heading">Discussion</h2>
+        <h2 id="discussion-heading">
+          Discussion ({post.comments.length} {post.comments.length === 1 ? 'comment' : 'comments'})
+        </h2>
         {post.comments.length === 0 ? (
           <p className={styles.emptyDiscussion}>No comments yet. Start the discussion.</p>
         ) : (

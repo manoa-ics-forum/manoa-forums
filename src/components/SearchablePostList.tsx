@@ -18,6 +18,7 @@ type SearchablePost = {
   createdAt: string;
   relativeCreatedAt: string;
   attachmentCount: number;
+  commentCount: number;
 };
 
 type SearchablePostListProps = {
@@ -89,6 +90,7 @@ const SearchablePostList = ({ posts }: SearchablePostListProps) => {
             createdAt={item.createdAt}
             relativeCreatedAt={item.relativeCreatedAt}
             attachmentCount={item.attachmentCount}
+            commentCount={item.commentCount}
             key={item.post.id}
           />
         ))}

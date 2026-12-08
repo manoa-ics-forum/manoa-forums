@@ -234,7 +234,8 @@
   white-space: nowrap;
 }
 
-.attachmentIndicator {
+.attachmentIndicator,
+.commentCount {
   color: #00733f;
   font-size: 0.8rem;
   font-weight: 800;
