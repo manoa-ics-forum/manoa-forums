@@ -6,6 +6,7 @@ import UserFlair from '@/components/UserFlair';
 import { Post, Vote } from '@prisma/client';
 import { useState } from 'react';
 import { votePost } from '@/lib/dbActions';
+import { formatPostDateTitle } from '@/lib/postDate';
 
 const categoryIcons: Record<Post['category'], string> = {
     campus: '/campusTag.png',
@@ -18,7 +19,15 @@ const categoryIcons: Record<Post['category'], string> = {
     sports: '/sportsTag.png',
 };
 
-const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: number, username: string, profileImage: string, flair: string, flairColor: string} | null, userVotedPost: {votes: Vote[], email: string}}) => {
+type PostComponentProps = {
+    post: Post;
+    user: {id: number, username: string, profileImage: string, flair: string, flairColor: string} | null;
+    userVotedPost: {votes: Vote[], email: string};
+    createdAt: string;
+    relativeCreatedAt: string;
+};
+
+const PostComponent = ({post, user, userVotedPost, createdAt, relativeCreatedAt}: PostComponentProps) => {
     const [voteTotal, setPostValue] = useState(post.totalVotes);
     const [userVote, setuserVote] = useState<-1 | 0 | 1>(
         (userVotedPost?.votes.find(votedPost => votedPost.postId === post.id)?.value ?? 0) as -1 | 0 | 1
@@ -79,9 +88,13 @@ const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: numb
                 <span className={`${styles.category} ${styles[post.category]}`}>
                     {post.category}
                 </span>
-                <span className={styles.date}>
-                    Created: {post.createdAt.getMonth() + 1}/{post.createdAt.getDate()}/{post.createdAt.getFullYear()}
-                </span>
+                <time
+                    className="post-timestamp"
+                    dateTime={createdAt}
+                    title={formatPostDateTitle(new Date(createdAt))}
+                >
+                    {relativeCreatedAt}
+                </time>
             </span>
             <span className={styles.title}>{post.title}</span>
             <span className={styles.excerpt}>{post.content}</span>

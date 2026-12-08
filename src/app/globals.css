@@ -9,6 +9,15 @@ body {
 body {
   font-family: var(--font-geist-sans), sans-serif;
 }
+
+.post-timestamp {
+  color: #555;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
 .wrapper {
   box-sizing: border-box;
   min-height: 100%;

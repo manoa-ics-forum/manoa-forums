@@ -8,6 +8,7 @@ import styles from './page.module.css';
 import { prisma } from '@/lib/prisma';
 import PostComponent from '@/components/Post';
 import { auth } from '@/lib/auth';
+import { formatRelativePostDate } from '@/lib/postDate';
 
 const ForumsPage = async () => {
   const posts = await prisma.post.findMany ({
@@ -39,6 +40,8 @@ const ForumsPage = async () => {
             post={post}
             user={post.author}
             userVotedPost={{ votes: signedInUser?.votes ?? [], email: userEmail }}
+            createdAt={post.createdAt.toISOString()}
+            relativeCreatedAt={formatRelativePostDate(post.createdAt)}
             key={post.id}
           />
         ))}

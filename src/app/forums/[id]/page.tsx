@@ -10,6 +10,7 @@ import DeleteCommentButton from './DeleteCommentButton';
 import DeletePostButton from './DeletePostButton';
 import VoteControls from './VoteControls';
 import styles from './page.module.css';
+import { formatPostDateTitle, formatRelativePostDate } from '@/lib/postDate';
 
 type PostPageProps = {
   params: Promise<{ id: string }>;
@@ -95,6 +96,13 @@ const PostPage = async ({ params }: PostPageProps) => {
           <span className={`${styles.category} ${styles[post.category]}`}>
             {post.category}
           </span>
+          <time
+            className="post-timestamp"
+            dateTime={post.createdAt.toISOString()}
+            title={formatPostDateTitle(post.createdAt)}
+          >
+            {formatRelativePostDate(post.createdAt)}
+          </time>
         </div>
 
         <h1 className={styles.title}>{post.title}</h1>
