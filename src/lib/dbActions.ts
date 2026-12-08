@@ -749,8 +749,29 @@ export async function deleteAccount(
  */
 export async function changePassword(credentials: {
   email: string;
+  oldpassword: string;
   password: string;
 }) {
+  if (!credentials.email || !credentials.oldpassword || !credentials.password) {
+    return { error: 'All password fields are required.' };
+  }
+
+  if (credentials.password.length < 6 || credentials.password.length > 40) {
+    return { error: 'Password must be between 6 and 40 characters.' };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email: credentials.email },
+    select: { password: true },
+  });
+  if (!user) {
+    return { error: 'Your signed-in account could not be found.' };
+  }
+
+  if (!(await compare(credentials.oldpassword, user.password))) {
+    return { error: 'The current password you entered is incorrect.' };
+  }
+
   const password = await hash(credentials.password, 10);
 
   await prisma.user.update({
@@ -759,4 +780,6 @@ export async function changePassword(credentials: {
       password,
     },
   });
+
+  return { success: 'Your password has been changed.' };
 }
