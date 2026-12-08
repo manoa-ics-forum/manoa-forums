@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import UserFlair from '@/components/UserFlair';
+import styles from './page.module.css';
 
 type PublicProfilePageProps = {
   params: Promise<{ username: string }>;
@@ -9,11 +12,20 @@ type PublicProfilePageProps = {
 
 const PublicProfilePage = async ({ params }: PublicProfilePageProps) => {
   const { username } = await params;
+  const session = await auth();
   const user = await prisma.user.findUnique({
     where: { username },
     select: {
+      email: true,
       username: true,
       profileImage: true,
+      flair: true,
+      flairColor: true,
+      bio: true,
+      major: true,
+      graduationYear: true,
+      location: true,
+      website: true,
       posts: {
         orderBy: { id: 'desc' },
         select: {
@@ -30,51 +42,93 @@ const PublicProfilePage = async ({ params }: PublicProfilePageProps) => {
     notFound();
   }
 
+  const isOwnProfile = session?.user?.email === user.email;
+  const totalVotes = user.posts.reduce((total, post) => total + post.totalVotes, 0);
+
   return (
-    <main className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-12 col-md-8 col-lg-7">
-          <section className="card shadow-sm border-0">
-            <header
-              className="card-header d-flex align-items-center gap-3 text-white py-3"
-              style={{ backgroundColor: '#075338' }}
-            >
+    <main className={styles.page}>
+      <div className={styles.content}>
+        <section className={styles.profile} aria-labelledby="profile-name">
+          <header className={styles.profileHeader}>
+            <div className={styles.identity}>
               <Image
                 alt={`${user.username}'s profile picture`}
-                className="rounded-circle border border-3 border-light"
-                height={80}
+                className={styles.avatar}
+                height={104}
                 src={user.profileImage}
-                style={{ objectFit: 'cover' }}
                 unoptimized={user.profileImage.startsWith('data:')}
-                width={80}
+                width={104}
               />
-              <div>
-                <p className="mb-1">Public profile</p>
-                <h1 className="h3 mb-0">{user.username}</h1>
+              <div className={styles.identityText}>
+                <h1 className={styles.username} id="profile-name">{user.username}</h1>
+                <UserFlair color={user.flairColor} flair={user.flair} />
+                {(user.major || user.graduationYear) && (
+                  <p className={styles.profileDetails}>
+                    {[user.major, user.graduationYear?.toString()].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+                {user.location && <p className={styles.profileMeta}>{user.location}</p>}
               </div>
-            </header>
-            <div className="card-body p-4">
-              <h2 className="h4">Posts</h2>
-              {user.posts.length === 0 ? (
-                <p className="text-muted mb-0">This user has not created any posts yet.</p>
-              ) : (
-                <ul className="list-group list-group-flush">
-                  {user.posts.map((post) => (
-                    <li
-                      className="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2 px-0"
-                      key={post.id}
-                    >
-                      <Link href={`/forums/${post.id}`}>{post.title}</Link>
-                      <span className="badge text-bg-secondary">
-                        {post.category} - {post.totalVotes} votes
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </div>
+            <div className={styles.stats} aria-label="Profile statistics">
+              <div className={styles.stat}>
+                <span className={styles.statValue}>{user.posts.length}</span>
+                <span className={styles.statLabel}>Posts</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statValue}>{totalVotes}</span>
+                <span className={styles.statLabel}>Votes received</span>
+              </div>
+            </div>
+            {isOwnProfile && (
+              <Link className={styles.editProfile} href="/account/edit-profile">
+                Edit Profile
+              </Link>
+            )}
+          </header>
+          {(user.bio || user.website) && (
+            <section className={styles.about} aria-label="About">
+              {user.bio && <p className={styles.bio}>{user.bio}</p>}
+              {user.website && (
+                <a
+                  className={styles.website}
+                  href={user.website}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {user.website.replace(/^https?:\/\//, '')}
+                </a>
+              )}
+            </section>
+          )}
+          <section className={styles.postsSection} aria-labelledby="posts-heading">
+            <div className={styles.sectionHeading}>
+              <h2 className={styles.sectionTitle} id="posts-heading">Posts</h2>
+              <span className={styles.postCount}>
+                {user.posts.length} {user.posts.length === 1 ? 'post' : 'posts'}
+              </span>
+            </div>
+            {user.posts.length === 0 ? (
+              <p className={styles.emptyState}>This user has not created any posts yet.</p>
+            ) : (
+              <ul className={styles.postList}>
+                {user.posts.map((post) => (
+                  <li className={styles.postItem} key={post.id}>
+                    <Link className={styles.postLink} href={`/forums/${post.id}`}>
+                      <span className={styles.postTitle}>{post.title}</span>
+                      <span className={styles.postDetails}>
+                        <span className={styles.category}>{post.category}</span>
+                        <span className={styles.votes}>
+                          {post.totalVotes} {post.totalVotes === 1 ? 'vote' : 'votes'}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
-        </div>
+        </section>
       </div>
     </main>
   );

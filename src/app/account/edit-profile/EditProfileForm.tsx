@@ -5,11 +5,35 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
+import UserFlair from '@/components/UserFlair';
+import { DEFAULT_FLAIR_COLOR } from '@/lib/flairColor';
 import { updateProfile, type ProfileActionState } from '@/lib/dbActions';
 
 const initialState: ProfileActionState = {};
 
-const EditProfileForm = ({ username, profileImage }: { username: string; profileImage: string }) => {
+type EditProfileFormProps = {
+  username: string;
+  profileImage: string;
+  flair: string;
+  flairColor: string;
+  bio: string;
+  major: string;
+  graduationYear: number | null;
+  location: string;
+  website: string;
+};
+
+const EditProfileForm = ({
+  username,
+  profileImage,
+  flair,
+  flairColor,
+  bio,
+  major,
+  graduationYear,
+  location,
+  website,
+}: EditProfileFormProps) => {
   const [state, formAction, isPending] = useActionState(updateProfile, initialState);
   const [sessionUpdateError, setSessionUpdateError] = useState(false);
   const handledSuccessState = useRef<ProfileActionState | null>(null);
@@ -18,6 +42,9 @@ const EditProfileForm = ({ username, profileImage }: { username: string; profile
     /^\/defaultProfiles\/[1-6]\.png$/.test(profileImage) ? profileImage : '',
   );
   const [uploadPreview, setUploadPreview] = useState(profileImage.startsWith('data:') ? profileImage : '');
+  const [selectedFlairColor, setSelectedFlairColor] = useState(
+    flairColor || DEFAULT_FLAIR_COLOR,
+  );
   const { update } = useSession();
   const router = useRouter();
 
@@ -25,7 +52,7 @@ const EditProfileForm = ({ username, profileImage }: { username: string; profile
     if (!state.success || handledSuccessState.current === state) return;
     handledSuccessState.current = state;
 
-    void update()
+    void update({})
       .then(() => router.refresh())
       .catch((error: unknown) => {
         console.error('Failed to refresh the session after updating the profile:', error);
@@ -124,11 +151,113 @@ const EditProfileForm = ({ username, profileImage }: { username: string; profile
         </div>
       </div>
 
+      <div className="mb-3">
+        <label className="form-label fw-bold" htmlFor="profile-flair">User flair</label>
+        <input
+          className="form-control"
+          defaultValue={flair}
+          id="profile-flair"
+          maxLength={30}
+          name="flair"
+          placeholder="UH Manoa student"
+          type="text"
+        />
+        <div className="form-text">A short label shown beside your name on profiles, posts, and comments (up to 30 characters).</div>
+      </div>
+
+      <div className="mb-3">
+        <label className="form-label fw-bold" htmlFor="profile-flair-color">Flair color</label>
+        <input
+          className="form-control form-control-color"
+          id="profile-flair-color"
+          name="flairColor"
+          onChange={(event) => setSelectedFlairColor(event.target.value)}
+          title="Choose your flair color"
+          type="color"
+          value={selectedFlairColor}
+        />
+        <div className="form-text">
+          The badge text automatically switches between light and dark for readability.
+        </div>
+        <div className="mt-2">
+          <UserFlair color={selectedFlairColor} flair={flair} />
+        </div>
+      </div>
+
+      <div className="mb-3">
+        <label className="form-label fw-bold" htmlFor="profile-bio">Bio</label>
+        <textarea
+          className="form-control"
+          defaultValue={bio}
+          id="profile-bio"
+          maxLength={500}
+          name="bio"
+          placeholder="Tell people a little about yourself"
+          rows={4}
+        />
+        <div className="form-text">Up to 500 characters.</div>
+      </div>
+
+      <div className="row">
+        <div className="col-12 col-sm-6 mb-3">
+          <label className="form-label fw-bold" htmlFor="profile-major">Major</label>
+          <input
+            className="form-control"
+            defaultValue={major}
+            id="profile-major"
+            maxLength={100}
+            name="major"
+            placeholder="Computer Science"
+            type="text"
+          />
+        </div>
+        <div className="col-12 col-sm-6 mb-3">
+          <label className="form-label fw-bold" htmlFor="profile-graduation-year">Graduation year</label>
+          <input
+            className="form-control"
+            defaultValue={graduationYear ?? ''}
+            id="profile-graduation-year"
+            max={2100}
+            min={1900}
+            name="graduationYear"
+            placeholder="2027"
+            type="number"
+          />
+        </div>
+      </div>
+
+      <div className="row">
+        <div className="col-12 col-sm-6 mb-3">
+          <label className="form-label fw-bold" htmlFor="profile-location">Location</label>
+          <input
+            className="form-control"
+            defaultValue={location}
+            id="profile-location"
+            maxLength={100}
+            name="location"
+            placeholder="Honolulu, HI"
+            type="text"
+          />
+        </div>
+        <div className="col-12 col-sm-6 mb-3">
+          <label className="form-label fw-bold" htmlFor="profile-website">Website</label>
+          <input
+            className="form-control"
+            defaultValue={website}
+            id="profile-website"
+            maxLength={200}
+            name="website"
+            placeholder="https://example.com"
+            type="url"
+          />
+        </div>
+      </div>
+
       {state.error && <p className="alert alert-danger" role="alert">{state.error}</p>}
       {state.success && <p className="alert alert-success" role="status">{state.success}</p>}
       {sessionUpdateError && (
         <p className="alert alert-warning" role="alert">
-          Your username was saved, but the navigation could not refresh. Reload the page to see the update.
+          Your profile was saved, but the page could not refresh. Reload to see the update.
         </p>
       )}
 
@@ -136,7 +265,10 @@ const EditProfileForm = ({ username, profileImage }: { username: string; profile
         <button className="btn btn-success" disabled={isPending} type="submit">
           {isPending ? 'Saving...' : 'Save Changes'}
         </button>
-        <Link className="btn btn-outline-secondary" href="/profile">
+        <Link
+          className="btn btn-outline-secondary"
+          href={`/profile/${encodeURIComponent(username)}`}
+        >
           Cancel
         </Link>
       </div>

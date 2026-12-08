@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { prisma } from './prisma';
 import { auth } from '@/lib/auth';
+import { isValidFlairColor } from './flairColor';
 
 export type CommentActionState = {
   error?: string;
@@ -511,9 +512,77 @@ export async function updateProfile(
     };
   }
 
+  const bioValue = formData.get('bio');
+  const flairValue = formData.get('flair');
+  const flairColorValue = formData.get('flairColor');
+  const majorValue = formData.get('major');
+  const graduationYearValue = formData.get('graduationYear');
+  const locationValue = formData.get('location');
+  const websiteValue = formData.get('website');
+
+  if (
+    typeof bioValue !== 'string'
+    || typeof flairValue !== 'string'
+    || typeof flairColorValue !== 'string'
+    || typeof majorValue !== 'string'
+    || typeof graduationYearValue !== 'string'
+    || typeof locationValue !== 'string'
+    || typeof websiteValue !== 'string'
+  ) {
+    return { error: 'Please complete the profile fields in the form.' };
+  }
+
+  const bio = bioValue.trim();
+  const flair = flairValue.trim();
+  const flairColor = flairColorValue.trim();
+  const major = majorValue.trim();
+  const location = locationValue.trim();
+  const website = websiteValue.trim();
+  const graduationYearText = graduationYearValue.trim();
+
+  if (bio.length > 500) return { error: 'Bio must be 500 characters or fewer.' };
+  if (flair.length > 30) return { error: 'User flair must be 30 characters or fewer.' };
+  if (!isValidFlairColor(flairColor)) return { error: 'Choose a valid flair color.' };
+  if (major.length > 100) return { error: 'Major must be 100 characters or fewer.' };
+  if (location.length > 100) return { error: 'Location must be 100 characters or fewer.' };
+  if (website.length > 200) return { error: 'Website must be 200 characters or fewer.' };
+
+  let graduationYear: number | null = null;
+  if (graduationYearText) {
+    if (!/^\d{4}$/.test(graduationYearText)) {
+      return { error: 'Enter a valid four-digit graduation year.' };
+    }
+    graduationYear = Number(graduationYearText);
+    if (graduationYear < 1900 || graduationYear > 2100) {
+      return { error: 'Graduation year must be between 1900 and 2100.' };
+    }
+  }
+
+  if (website) {
+    try {
+      const parsedWebsite = new URL(website);
+      if (!['http:', 'https:'].includes(parsedWebsite.protocol)) {
+        return { error: 'Website must use http or https.' };
+      }
+    } catch {
+      return { error: 'Enter a valid website URL.' };
+    }
+  }
+
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, username: true, profileImage: true },
+    select: {
+      id: true,
+      username: true,
+      profileImage: true,
+      flair: true,
+      flairColor: true,
+      bio: true,
+      major: true,
+      graduationYear: true,
+      location: true,
+      website: true,
+    },
   });
   if (!user) {
     return { error: 'Your signed-in account could not be found.' };
@@ -554,7 +623,15 @@ export async function updateProfile(
 
   const usernameChanged = user.username !== username;
   const imageChanged = user.profileImage !== nextProfileImage;
-  if (!usernameChanged && !imageChanged) {
+  const profileChanged =
+    user.flair !== flair
+    || user.flairColor !== flairColor
+    || user.bio !== bio
+    || user.major !== major
+    || user.graduationYear !== graduationYear
+    || user.location !== location
+    || user.website !== website;
+  if (!usernameChanged && !imageChanged && !profileChanged) {
     return { success: 'Your profile is already up to date.' };
   }
 
@@ -564,6 +641,9 @@ export async function updateProfile(
       data: {
         ...(usernameChanged ? { username } : {}),
         ...(imageChanged ? { profileImage: nextProfileImage } : {}),
+        ...(profileChanged
+          ? { flair, flairColor, bio, major, graduationYear, location, website }
+          : {}),
       },
     });
   } catch (error) {

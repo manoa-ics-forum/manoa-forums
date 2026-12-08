@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { Role } from '@prisma/client';
 import { auth } from '@/lib/auth';
+import UserFlair from '@/components/UserFlair';
 import CommentForm from './CommentForm';
 import DeleteCommentButton from './DeleteCommentButton';
 import DeletePostButton from './DeletePostButton';
@@ -25,13 +26,13 @@ const PostPage = async ({ params }: PostPageProps) => {
     where: { id: postId },
     include: {
       author: {
-        select: { username: true },
+        select: { username: true, flair: true, flairColor: true },
       },
       comments: {
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         include: {
           author: {
-            select: { username: true },
+            select: { username: true, flair: true, flairColor: true },
           },
         },
       },
@@ -73,6 +74,7 @@ const PostPage = async ({ params }: PostPageProps) => {
           >
             {post.author.username}
           </Link>
+          <UserFlair color={post.author.flairColor} flair={post.author.flair} />
           <span className={`${styles.category} ${styles[post.category]}`}>
             {post.category}
           </span>
@@ -113,6 +115,10 @@ const PostPage = async ({ params }: PostPageProps) => {
                   >
                     {comment.author.username}
                   </Link>
+                  <UserFlair
+                    color={comment.author.flairColor}
+                    flair={comment.author.flair}
+                  />
                   <time dateTime={comment.createdAt.toISOString()}>
                     {comment.createdAt.toLocaleString()}
                   </time>

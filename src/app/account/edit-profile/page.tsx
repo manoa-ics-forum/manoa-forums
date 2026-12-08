@@ -13,7 +13,17 @@ const EditProfilePage = async () => {
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { username: true, profileImage: true },
+    select: {
+      username: true,
+      profileImage: true,
+      flair: true,
+      flairColor: true,
+      bio: true,
+      major: true,
+      graduationYear: true,
+      location: true,
+      website: true,
+    },
   });
   if (!user) {
     notFound();
@@ -31,7 +41,17 @@ const EditProfilePage = async () => {
               <h1 className="h3 mb-0">Edit Profile</h1>
             </header>
             <div className="card-body p-4">
-              <EditProfileForm username={user.username} profileImage={user.profileImage} />
+              <EditProfileForm
+                username={user.username}
+                profileImage={user.profileImage}
+                flair={user.flair}
+                flairColor={user.flairColor}
+                bio={user.bio}
+                major={user.major}
+                graduationYear={user.graduationYear}
+                location={user.location}
+                website={user.website}
+              />
             </div>
             <footer className="card-footer bg-white">
               <Link href={`/profile/${encodeURIComponent(user.username)}`}>

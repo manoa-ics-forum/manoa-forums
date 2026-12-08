@@ -1,0 +1,297 @@
+.page {
+  width: 100%;
+  flex: 1;
+  padding: clamp(1.5rem, 5vw, 4rem) 1.25rem;
+  background: #f3f6f4;
+}
+
+.content {
+  width: min(100%, 900px);
+  margin: 0 auto;
+}
+
+.profile {
+  overflow: hidden;
+  border: 1px solid #dce5e1;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(0 58 34 / 8%);
+}
+
+.profileHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-bottom: 1px solid #dce5e1;
+  background: linear-gradient(120deg, #e6efeb 0%, #f7faf8 100%);
+}
+
+.identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.avatar {
+  width: 104px;
+  height: 104px;
+  flex: 0 0 104px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px rgb(0 58 34 / 16%);
+  object-fit: cover;
+}
+
+.identityText {
+  min-width: 0;
+}
+
+.username {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #123d2a;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.profileDetails,
+.profileMeta {
+  margin: 0.35rem 0 0;
+  color: #53645b;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.profileMeta {
+  color: #6b796f;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.about {
+  display: grid;
+  gap: 0.65rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border-bottom: 1px solid #dce5e1;
+  background: #fff;
+}
+
+.bio {
+  margin: 0;
+  color: #33483d;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.website {
+  width: fit-content;
+  color: #00733f;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.stats {
+  display: flex;
+  flex: 0 0 auto;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.editProfile {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  border-radius: 7px;
+  color: #fff;
+  background: #00733f;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.editProfile:hover {
+  background: #005b32;
+}
+
+.editProfile:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+}
+
+.statValue {
+  color: #00733f;
+  font-size: 1.55rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.statLabel {
+  color: #53645b;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.postsSection {
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: #17251e;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.postCount {
+  color: #63736a;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.postList {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.postItem {
+  overflow: hidden;
+  border: 1px solid #dce5e1;
+  border-radius: 10px;
+  background: #f8faf9;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.postItem:hover {
+  border-color: #83aa97;
+  background: #f0f6f2;
+}
+
+.postLink {
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.postLink:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: -3px;
+}
+
+.postTitle {
+  min-width: 0;
+  color: #153c2a;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.postDetails {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.category {
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  color: #286047;
+  background: #e2eee7;
+  font-size: 0.72rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.votes {
+  color: #53645b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.emptyState {
+  margin: 0;
+  padding: 1.25rem;
+  border-radius: 10px;
+  color: #53645b;
+  background: #f3f6f4;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 1.25rem 0.75rem;
+  }
+
+  .profileHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .identity {
+    gap: 0.9rem;
+  }
+
+  .avatar {
+    width: 76px;
+    height: 76px;
+    flex-basis: 76px;
+  }
+
+  .stats {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: calc(76px + 0.9rem);
+  }
+
+  .editProfile {
+    margin-left: calc(76px + 0.9rem);
+  }
+
+  .stat {
+    align-items: flex-start;
+  }
+
+  .postLink {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .postDetails {
+    flex-wrap: wrap;
+  }
+}

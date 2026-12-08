@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import UserFlair from '@/components/UserFlair';
 
 const ProfilePage = async () => {
   const session = await auth();
@@ -13,7 +14,18 @@ const ProfilePage = async () => {
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { username: true, email: true, profileImage: true },
+    select: {
+      username: true,
+      email: true,
+      profileImage: true,
+      flair: true,
+      flairColor: true,
+      bio: true,
+      major: true,
+      graduationYear: true,
+      location: true,
+      website: true,
+    },
   });
   if (!user) {
     notFound();
@@ -46,8 +58,50 @@ const ProfilePage = async () => {
               <dl className="row mb-0">
                 <dt className="col-sm-4">Username</dt>
                 <dd className="col-sm-8">{user.username}</dd>
+                {user.flair && (
+                  <>
+                    <dt className="col-sm-4">User flair</dt>
+                    <dd className="col-sm-8">
+                      <UserFlair color={user.flairColor} flair={user.flair} />
+                    </dd>
+                  </>
+                )}
                 <dt className="col-sm-4">Email</dt>
-                <dd className="col-sm-8 mb-0">{user.email}</dd>
+                <dd className="col-sm-8">{user.email}</dd>
+                {user.bio && (
+                  <>
+                    <dt className="col-sm-4">Bio</dt>
+                    <dd className="col-sm-8 text-break">{user.bio}</dd>
+                  </>
+                )}
+                {user.major && (
+                  <>
+                    <dt className="col-sm-4">Major</dt>
+                    <dd className="col-sm-8">{user.major}</dd>
+                  </>
+                )}
+                {user.graduationYear && (
+                  <>
+                    <dt className="col-sm-4">Graduation year</dt>
+                    <dd className="col-sm-8">{user.graduationYear}</dd>
+                  </>
+                )}
+                {user.location && (
+                  <>
+                    <dt className="col-sm-4">Location</dt>
+                    <dd className="col-sm-8">{user.location}</dd>
+                  </>
+                )}
+                {user.website && (
+                  <>
+                    <dt className="col-sm-4">Website</dt>
+                    <dd className="col-sm-8 mb-0 text-break">
+                      <a href={user.website} rel="noopener noreferrer" target="_blank">
+                        {user.website}
+                      </a>
+                    </dd>
+                  </>
+                )}
               </dl>
             </div>
             <footer className="card-footer bg-white text-end">

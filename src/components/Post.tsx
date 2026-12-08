@@ -2,6 +2,7 @@
 import styles from '@/app/forums/page.module.css';
 import Image from 'next/image';
 import Link from 'next/link';
+import UserFlair from '@/components/UserFlair';
 import { Post, Vote } from '@prisma/client';
 import { useState } from 'react';
 import { votePost } from '@/lib/dbActions';
@@ -17,7 +18,7 @@ const categoryIcons: Record<Post['category'], string> = {
     sports: '/sportsTag.png',
 };
 
-const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: number, username: string}, userVotedPost: {votes: Vote[], email: string}}) => {
+const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: number, username: string, flair: string, flairColor: string}, userVotedPost: {votes: Vote[], email: string}}) => {
     const [voteTotal, setPostValue] = useState(post.totalVotes);
     const [userVote, setuserVote] = useState<-1 | 0 | 1>(
         (userVotedPost?.votes.find(votedPost => votedPost.postId === post.id)?.value ?? 0) as -1 | 0 | 1
@@ -55,6 +56,7 @@ const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: numb
                 >
                     {user.username}
                 </Link>
+                <UserFlair color={user.flairColor} flair={user.flair} />
                 <span className={`${styles.category} ${styles[post.category]}`}>
                     {post.category}
                 </span>

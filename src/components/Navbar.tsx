@@ -102,7 +102,12 @@ const NavBar: React.FC = () => {
                     </span>
                   }
                 >
-                  <NavDropdown.Item id="login-dropdown-view-profile" href="/profile">
+                  <NavDropdown.Item
+                    id="login-dropdown-view-profile"
+                    href={session.user.name
+                      ? `/profile/${encodeURIComponent(session.user.name)}`
+                      : '/profile'}
+                  >
                     <Person />
                     View Profile
                   </NavDropdown.Item>
