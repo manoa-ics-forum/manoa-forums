@@ -4,6 +4,64 @@
   background: #fff;
 }
 
+.searchContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(94%, 1280px);
+  margin: 1rem auto 0;
+}
+
+.searchLabel {
+  color: #075b38;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.searchInputWrapper {
+  position: relative;
+  width: 100%;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: #527163;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.searchInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 1rem 0.7rem 2.8rem;
+  border: 1px solid #b8ccc1;
+  border-radius: 8px;
+  color: #1d2924;
+  background: #fff;
+  font: inherit;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.searchInput::placeholder {
+  color: #718078;
+}
+
+.searchInput:focus {
+  border-color: #00733f;
+  box-shadow: 0 0 0 3px rgb(0 115 63 / 15%);
+  outline: none;
+}
+
+.searchInput:focus-visible {
+  outline: 2px solid #ffb81c;
+  outline-offset: 3px;
+}
+
 .postSummary:focus-visible,
 .voteButton:focus-visible {
   outline: 3px solid #ffb81c;
@@ -233,6 +291,15 @@
 }
 
 @media (max-width: 700px) {
+  .searchContainer {
+    width: calc(100% - 1.5rem);
+    margin-top: 0.75rem;
+  }
+
+  .searchInput {
+    font-size: 0.95rem;
+  }
+
   .postList {
     gap: 0.6rem;
     padding: 0.75rem;
