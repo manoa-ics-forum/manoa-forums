@@ -1,9 +1,10 @@
+import 'dotenv/config';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const maxAttempts = 6;
 const retryDelayMs = 10_000;
-const prismaCli = fileURLToPath(import.meta.resolve('prisma'));
+const prismaCli = fileURLToPath(import.meta.resolve('prisma/build/index.js'));
 const isAdvisoryLockTimeout = (output) => (
   output.includes('P1002') && output.includes('advisory lock')
 );
