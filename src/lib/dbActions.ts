@@ -162,17 +162,29 @@ export async function deletePost(
   }
 
   const isAdmin = user.role === Role.ADMIN; 
-  const result = await prisma.post.deleteMany({
-    where: {
-      id: postId,
-      // isAdmin === true bypasses author only filter
-      // isAdmin === false activates the filter to allow only
-      // author of post to delete post
-      ...(isAdmin ? {} : {authorId: user.id}),
-    },
+  const result = await prisma.$transaction(async (transaction) => {
+    const post = await transaction.post.findFirst({
+      where: {
+        id: postId,
+        ...(isAdmin ? {} : { authorId: user.id }),
+      },
+      select: { id: true },
+    });
+    if (!post) return 0;
+
+    await transaction.comment.deleteMany({ where: { postId } });
+    await transaction.vote.deleteMany({ where: { postId } });
+    await transaction.postAttachment.deleteMany({ where: { postId } });
+    const deleted = await transaction.post.deleteMany({
+      where: {
+        id: postId,
+        ...(isAdmin ? {} : { authorId: user.id }),
+      },
+    });
+    return deleted.count;
   });
 
-  if (result.count !== 1) {
+  if (result !== 1) {
     return { error: 'This post was not found or you cannot delete it.' };
   }
 
