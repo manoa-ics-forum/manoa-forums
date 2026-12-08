@@ -17,6 +17,7 @@ type SearchablePost = {
   userVotedPost: { votes: Vote[]; email: string };
   createdAt: string;
   relativeCreatedAt: string;
+  attachmentCount: number;
 };
 
 type SearchablePostListProps = {
@@ -87,6 +88,7 @@ const SearchablePostList = ({ posts }: SearchablePostListProps) => {
             userVotedPost={item.userVotedPost}
             createdAt={item.createdAt}
             relativeCreatedAt={item.relativeCreatedAt}
+            attachmentCount={item.attachmentCount}
             key={item.post.id}
           />
         ))}

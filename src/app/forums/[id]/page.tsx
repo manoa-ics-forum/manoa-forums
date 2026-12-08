@@ -9,6 +9,7 @@ import CommentForm from './CommentForm';
 import DeleteCommentButton from './DeleteCommentButton';
 import DeletePostButton from './DeletePostButton';
 import VoteControls from './VoteControls';
+import PostImageSlideshow from './PostImageSlideshow';
 import styles from './page.module.css';
 import { formatPostDateTitle, formatRelativePostDate } from '@/lib/postDate';
 
@@ -37,6 +38,10 @@ const PostPage = async ({ params }: PostPageProps) => {
             select: { username: true, profileImage: true, flair: true, flairColor: true },
           },
         },
+      },
+      attachments: {
+        select: { id: true, fileName: true },
+        orderBy: { id: 'asc' },
       },
     },
   });
@@ -123,6 +128,7 @@ const PostPage = async ({ params }: PostPageProps) => {
         )}
 
         <p className={styles.content}>{post.content}</p>
+        <PostImageSlideshow postId={postId} attachments={post.attachments} />
       </article>
 
       <section className={styles.discussion} aria-labelledby="discussion-heading">

@@ -234,6 +234,12 @@
   white-space: nowrap;
 }
 
+.attachmentIndicator {
+  color: #00733f;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
 .votes {
   display: inline-flex;
   min-width: 146px;

@@ -25,9 +25,10 @@ type PostComponentProps = {
     userVotedPost: {votes: Vote[], email: string};
     createdAt: string;
     relativeCreatedAt: string;
+    attachmentCount: number;
 };
 
-const PostComponent = ({post, user, userVotedPost, createdAt, relativeCreatedAt}: PostComponentProps) => {
+const PostComponent = ({post, user, userVotedPost, createdAt, relativeCreatedAt, attachmentCount}: PostComponentProps) => {
     const [voteTotal, setPostValue] = useState(post.totalVotes);
     const [userVote, setuserVote] = useState<-1 | 0 | 1>(
         (userVotedPost?.votes.find(votedPost => votedPost.postId === post.id)?.value ?? 0) as -1 | 0 | 1
@@ -98,6 +99,11 @@ const PostComponent = ({post, user, userVotedPost, createdAt, relativeCreatedAt}
             </span>
             <span className={styles.title}>{post.title}</span>
             <span className={styles.excerpt}>{post.content}</span>
+            {attachmentCount > 0 && (
+                <span className={styles.attachmentIndicator}>
+                    {attachmentCount} {attachmentCount === 1 ? 'image' : 'images'} attached
+                </span>
+            )}
         </Link>
         <div className={styles.votes}>
             <button
