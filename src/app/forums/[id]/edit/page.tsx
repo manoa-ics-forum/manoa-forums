@@ -16,7 +16,17 @@ const EditPostPage = async ({ params }: EditPostPageProps) => {
 
   const post = await prisma.post.findUnique({
     where: { id: postId },
-    select: { id: true, title: true, content: true, category: true, authorId: true },
+    select: {
+      id: true,
+      title: true,
+      content: true,
+      category: true,
+      authorId: true,
+      attachments: {
+        select: { id: true, fileName: true, contentType: true, imageData: true },
+        orderBy: { id: 'asc' },
+      },
+    },
   });
   if (!post) notFound();
 

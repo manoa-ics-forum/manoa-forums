@@ -215,37 +215,72 @@ export async function editPost(
 
   const title = formData.get('title');
   const content = formData.get('content');
-  const category = formData.get('category')
+  const categoryValue = formData.get('category');
+  const attachmentValue = formData.get('attachments');
   // Make sure the edited post does not have any empty fields.
   if (
     typeof title !== 'string'
     || typeof content !== 'string'
-    || typeof category!== 'string'
+    || typeof categoryValue !== 'string'
+    || typeof attachmentValue !== 'string'
   ) {
-    return {error: 'All fields are required.'};
+    return { error: 'All fields are required.' };
   }
   // Trimmed title and content to remove white space
   // Prevents empty titles and content that technically count as strings 
   const trimmedTitle = title.trim();
   const trimmedContent = content.trim();
   if (!trimmedTitle || !trimmedContent) {
-    return {error: 'Title and content must not be empty.'}
+    return { error: 'Title and content must not be empty.' };
+  }
+
+  const category = Object.values(Category).find((value) => value === categoryValue);
+  if (!category) {
+    return { error: 'Choose a valid post tag.' };
+  }
+
+  let attachmentInput: unknown;
+  try {
+    attachmentInput = JSON.parse(attachmentValue);
+  } catch {
+    return { error: 'The selected images could not be saved. Please try again.' };
+  }
+
+  let attachments;
+  try {
+    attachments = validatePostAttachments(attachmentInput);
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : 'One of the selected images is invalid.',
+    };
   }
 
   const isAdmin = user.role === Role.ADMIN;
-  const result = await prisma.post.updateMany({
-    where: {
-      id: postId,
-      ...(isAdmin ? {} : {authorId: user.id}), // isAdmin === true bypasses author only filter
-    },
-    data : {
-      title: trimmedTitle,
-      content: trimmedContent,
-      category: category as Category,
-    },
+  const updated = await prisma.$transaction(async (transaction) => {
+    const result = await transaction.post.updateMany({
+      where: {
+        id: postId,
+        ...(isAdmin ? {} : { authorId: user.id }),
+      },
+      data: {
+        title: trimmedTitle,
+        content: trimmedContent,
+        category,
+      },
+    });
+
+    if (result.count !== 1) return false;
+
+    await transaction.postAttachment.deleteMany({ where: { postId } });
+    if (attachments.length > 0) {
+      await transaction.postAttachment.createMany({
+        data: attachments.map((attachment) => ({ ...attachment, postId })),
+      });
+    }
+    return true;
   });
 
-  if (result.count !== 1) {
+  if (!updated) {
     return { error: 'This post was not found or you cannot edit it.' };
   }
 

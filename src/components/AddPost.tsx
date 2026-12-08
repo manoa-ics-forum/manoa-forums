@@ -11,72 +11,19 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { redirect } from 'next/navigation';
 import type { InferType } from 'yup';
 import {
-  MAX_POST_ATTACHMENT_TOTAL_SIZE,
   MAX_POST_ATTACHMENTS,
   MAX_SOURCE_IMAGE_SIZE,
   POST_ATTACHMENT_TYPES,
   isPostAttachmentType,
-  type PostAttachmentInput,
 } from '@/lib/postAttachmentTypes';
-import { compressPostImage } from '@/lib/compressPostImage';
+import {
+  preparePostAttachments,
+  type AttachmentDraft,
+} from '@/lib/preparePostAttachments';
 
 const tags = ['CAMPUS', 'CLASSES', 'EVENTS', 'FINANCIAL', 'IMPORTANT', 'OTHER', 'RESOURCES', 'SPORTS'];
 
 type PostFormValues = InferType<typeof CreatePostSchema>;
-
-type AttachmentSource = { id: number; file: File };
-type AttachmentDraft = PostAttachmentInput & { id: number; size: number; sourceFile: File };
-
-const readImage = (image: Blob) => new Promise<string>((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (typeof reader.result !== 'string') {
-      reject(new Error('Could not read the selected image.'));
-      return;
-    }
-    resolve(reader.result.slice(reader.result.indexOf(',') + 1));
-  };
-  reader.onerror = () => reject(new Error('Could not read the selected image.'));
-  reader.readAsDataURL(image);
-});
-
-const prepareAttachments = async (sources: AttachmentSource[]): Promise<AttachmentDraft[]> => {
-  const totalSourceSize = sources.reduce((total, source) => total + source.file.size, 0);
-  let remainingBudget = MAX_POST_ATTACHMENT_TOTAL_SIZE;
-  let remainingSourceSize = totalSourceSize;
-  let remainingCount = sources.length;
-  const minimumImageBudget = Math.min(16 * 1024, Math.floor(remainingBudget / Math.max(1, remainingCount)));
-  const prepared: AttachmentDraft[] = [];
-
-  for (const { id, file } of sources) {
-    const allocation = totalSourceSize <= MAX_POST_ATTACHMENT_TOTAL_SIZE
-      ? file.size
-      : Math.floor(
-        minimumImageBudget
-        + (remainingBudget - minimumImageBudget * remainingCount)
-          * (file.size / remainingSourceSize),
-      );
-    const compressed = await compressPostImage(file, allocation);
-    const contentType = compressed.type || file.type;
-    if (!isPostAttachmentType(contentType)) {
-      throw new Error('The browser produced an unsupported image format.');
-    }
-    const imageData = await readImage(compressed);
-    prepared.push({
-      id,
-      fileName: file.name || 'pasted-image',
-      contentType,
-      imageData,
-      size: compressed.size,
-      sourceFile: file,
-    });
-    remainingBudget -= compressed.size;
-    remainingSourceSize -= file.size;
-    remainingCount -= 1;
-  }
-
-  return prepared;
-};
 
 const AddPost = () => {  
   const { status } = useSession();
@@ -128,7 +75,7 @@ const AddPost = () => {
         ...attachments.map(({ id, sourceFile }) => ({ id, file: sourceFile })),
         ...filesToAdd.map((file) => ({ id: nextAttachmentId.current++, file })),
       ];
-      const prepared = await prepareAttachments(sources);
+      const prepared = await preparePostAttachments(sources);
       setAttachments(prepared);
     } catch (error) {
       setAttachmentError(error instanceof Error ? error.message : 'Could not process the selected images.');
@@ -148,7 +95,7 @@ const AddPost = () => {
       const sources = attachments
         .filter(({ id }) => id !== attachmentId)
         .map(({ id, sourceFile }) => ({ id, file: sourceFile }));
-      setAttachments(await prepareAttachments(sources));
+      setAttachments(await preparePostAttachments(sources));
     } catch (error) {
       setAttachmentError(error instanceof Error ? error.message : 'Could not update the selected images.');
     } finally {
