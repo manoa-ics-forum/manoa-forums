@@ -4,6 +4,9 @@ import Credentials from 'next-auth/providers/credentials';
 import { prisma } from './prisma';
 import bcrypt from 'bcrypt';
 
+const sessionImage = (image: string) =>
+  image.startsWith('data:') ? '/defaultProfiles/1.png' : image;
+
 declare module 'next-auth' {
   interface Session {
     user: {
@@ -45,7 +48,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
           id: user.id.toString(),
           email: user.email,
           name: user.username,
-          image: user.profileImage,
+          image: sessionImage(user.profileImage),
           role: user.role,
         };
       },
@@ -73,7 +76,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         token.role = (user as { role?: string }).role;
       }
       if (user && typeof user.image === 'string') {
-        token.picture = user.image;
+        token.picture = sessionImage(user.image);
       }
       if (token.email && (trigger === 'update' || token.name === token.email || !token.picture)) {
         const userRecord = await prisma.user.findUnique({
@@ -82,7 +85,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         });
         if (userRecord) {
           token.name = userRecord.username;
-          token.picture = userRecord.profileImage;
+          token.picture = sessionImage(userRecord.profileImage);
         }
       }
       return token;

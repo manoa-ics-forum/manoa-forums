@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import DeleteAccountForm from './DeleteAccountForm';
 import EditProfileForm from './EditProfileForm';
 
 const EditProfilePage = async () => {
@@ -59,6 +60,7 @@ const EditProfilePage = async () => {
               </Link>
             </footer>
           </section>
+          <DeleteAccountForm />
         </div>
       </div>
     </main>

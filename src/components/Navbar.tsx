@@ -93,9 +93,9 @@ const NavBar: React.FC = () => {
                         alt=""
                         className="rounded-circle"
                         height={24}
-                        src={session.user.image ?? '/defaultProfiles/1.png'}
+                        src="/api/profile-image"
                         style={{ objectFit: 'cover', border: '1px solid white' }}
-                        unoptimized={(session.user.image ?? '').startsWith('data:')}
+                        unoptimized
                         width={24}
                       />
                       {accountName}

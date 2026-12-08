@@ -1,6 +1,6 @@
 'use server';
 import { Post, Stuff, Prisma, Role, Category, User } from '@prisma/client';
-import { hash } from 'bcrypt';
+import { compare, hash } from 'bcrypt';
 import { randomInt } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -19,6 +19,11 @@ export type PostActionState = {
 };
 
 export type ProfileActionState = {
+  error?: string;
+  success?: string;
+};
+
+export type DeleteAccountActionState = {
   error?: string;
   success?: string;
 };
@@ -662,6 +667,71 @@ export async function updateProfile(
   revalidatePath('/profile/[username]', 'page');
   revalidatePath('/forums');
   return { success: 'Profile updated.' };
+}
+
+export async function deleteAccount(
+  _previousState: DeleteAccountActionState,
+  formData: FormData,
+): Promise<DeleteAccountActionState> {
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return { error: 'You must be signed in to delete your account.' };
+  }
+
+  const password = formData.get('password');
+  const confirmation = formData.get('confirmation');
+  if (typeof password !== 'string' || typeof confirmation !== 'string') {
+    return { error: 'Enter your password and type DELETE to confirm.' };
+  }
+  if (confirmation !== 'DELETE') {
+    return { error: 'Type DELETE exactly to confirm account deletion.' };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true, password: true },
+  });
+  if (!user) {
+    return { error: 'Your signed-in account could not be found.' };
+  }
+
+  if (!(await compare(password, user.password))) {
+    return { error: 'The password you entered is incorrect.' };
+  }
+
+  try {
+    await prisma.$transaction(async (transaction) => {
+      const votesByPost = await transaction.vote.groupBy({
+        by: ['postId'],
+        where: { userId: user.id },
+        _sum: { value: true },
+      });
+
+      for (const { postId, _sum } of votesByPost) {
+        const voteTotalChange = _sum.value ?? 0;
+        if (voteTotalChange !== 0) {
+          await transaction.post.update({
+            where: { id: postId },
+            data: { totalVotes: { decrement: voteTotalChange } },
+          });
+        }
+      }
+
+      await transaction.vote.deleteMany({ where: { userId: user.id } });
+      await transaction.user.delete({ where: { id: user.id } });
+    });
+  } catch (error) {
+    console.error('Account deletion failed:', error);
+    return { error: 'Unable to delete your account. Please try again.' };
+  }
+
+  revalidatePath('/forums');
+  revalidatePath('/forums/[id]', 'page');
+  revalidatePath('/profile');
+  revalidatePath('/profile/[username]', 'page');
+
+  return { success: 'Your account was deleted.' };
 }
 
 /**
