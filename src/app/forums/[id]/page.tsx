@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { Role } from '@prisma/client';
@@ -26,13 +27,13 @@ const PostPage = async ({ params }: PostPageProps) => {
     where: { id: postId },
     include: {
       author: {
-        select: { username: true, flair: true, flairColor: true },
+        select: { username: true, profileImage: true, flair: true, flairColor: true },
       },
       comments: {
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         include: {
           author: {
-            select: { username: true, flair: true, flairColor: true },
+            select: { username: true, profileImage: true, flair: true, flairColor: true },
           },
         },
       },
@@ -68,8 +69,17 @@ const PostPage = async ({ params }: PostPageProps) => {
         </Link>
 
         <div className={styles.postMeta}>
-          {post.author ? (
-            <>
+          <Image
+            alt=""
+            className={styles.authorAvatar}
+            height={36}
+            src={post.author?.profileImage ?? '/defaultProfiles/1.png'}
+            unoptimized={post.author?.profileImage?.startsWith('data:') ?? false}
+            width={36}
+          />
+          <div className={styles.postCreator} aria-label="Post creator">
+            {post.author ? (
+              <>
               <Link
                 className={styles.author}
                 href={`/profile/${encodeURIComponent(post.author.username)}`}
@@ -77,10 +87,11 @@ const PostPage = async ({ params }: PostPageProps) => {
                 {post.author.username}
               </Link>
               <UserFlair color={post.author.flairColor} flair={post.author.flair} />
-            </>
-          ) : (
-            <span className={styles.author}>Deleted user</span>
-          )}
+              </>
+            ) : (
+              <span className={styles.author}>Deleted user</span>
+            )}
+          </div>
           <span className={`${styles.category} ${styles[post.category]}`}>
             {post.category}
           </span>
@@ -115,6 +126,14 @@ const PostPage = async ({ params }: PostPageProps) => {
             {post.comments.map((comment) => (
               <li className={styles.comment} key={comment.id}>
                 <div className={styles.commentMeta}>
+                  <Image
+                    alt=""
+                    className={styles.commentAvatar}
+                    height={36}
+                    src={comment.author?.profileImage ?? '/defaultProfiles/1.png'}
+                    unoptimized={comment.author?.profileImage?.startsWith('data:') ?? false}
+                    width={36}
+                  />
                   {comment.author ? (
                     <>
                       <Link

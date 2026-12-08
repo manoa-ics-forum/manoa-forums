@@ -1,11 +1,11 @@
 .flair {
   display: inline-block;
   max-width: 14rem;
-  padding: 0.2rem 0.6rem;
+  padding: 0.15rem 0.45rem;
   border: 1px solid;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.68rem;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }

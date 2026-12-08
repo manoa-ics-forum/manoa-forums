@@ -18,7 +18,7 @@ const categoryIcons: Record<Post['category'], string> = {
     sports: '/sportsTag.png',
 };
 
-const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: number, username: string, flair: string, flairColor: string} | null, userVotedPost: {votes: Vote[], email: string}}) => {
+const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: number, username: string, profileImage: string, flair: string, flairColor: string} | null, userVotedPost: {votes: Vote[], email: string}}) => {
     const [voteTotal, setPostValue] = useState(post.totalVotes);
     const [userVote, setuserVote] = useState<-1 | 0 | 1>(
         (userVotedPost?.votes.find(votedPost => votedPost.postId === post.id)?.value ?? 0) as -1 | 0 | 1
@@ -50,6 +50,14 @@ const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: numb
         />
         <div className={styles.postContent}>
             <span className={styles.postMeta}>
+                <Image
+                    alt=""
+                    className={styles.authorAvatar}
+                    height={32}
+                    src={user?.profileImage ?? '/defaultProfiles/1.png'}
+                    unoptimized={user?.profileImage?.startsWith('data:') ?? false}
+                    width={32}
+                />
                 {user ? (
                     <>
                         <Link

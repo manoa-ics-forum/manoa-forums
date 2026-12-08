@@ -80,6 +80,15 @@
   gap: 1rem;
 }
 
+.authorAvatar {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 2px solid #dce5e1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .author {
   overflow: hidden;
   color: #00733f;
