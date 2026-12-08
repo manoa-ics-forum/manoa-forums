@@ -50,7 +50,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
           id: user.id.toString(),
           email: user.email,
           name: user.username,
-          image: user.profileImage,
+          image: sessionImage(user.profileImage),
           role: user.role,
         };
       },

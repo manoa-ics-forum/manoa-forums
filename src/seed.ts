@@ -25,12 +25,27 @@ async function main() {
     });
     // console.log(`  Created user: ${user.email} with role: ${user.role}`);
   }
-  for (const data of config.defaultPosts) {
+  for (const [index, data] of config.defaultPosts.entries()) {
     const category = data.category as Category;
+    const postId = index + 1;
     console.log(`  Adding posts: ${JSON.stringify(data)} with categories: ${category}`);
-    
+
+    const existingPost = await prisma.post.findUnique({
+      where: { id: postId },
+      select: { title: true, content: true },
+    });
+    if (
+      existingPost?.title === data.title
+      && existingPost.content === 'Random stuff about subject.'
+    ) {
+      await prisma.post.update({
+        where: { id: postId },
+        data: { content: data.content },
+      });
+    }
+
     await prisma.post.upsert({
-      where: { id: config.defaultPosts.indexOf(data) + 1 },
+      where: { id: postId },
       update: {},
       create: {
         title: data.title,

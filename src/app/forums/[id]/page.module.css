@@ -36,6 +36,32 @@
   margin-bottom: 0.75rem;
 }
 
+.postCreator {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.authorAvatar,
+.commentAvatar {
+  flex: 0 0 auto;
+  border: 2px solid #dce5e1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.authorAvatar {
+  width: 36px;
+  height: 36px;
+}
+
+.commentAvatar {
+  width: 36px;
+  height: 36px;
+}
+
 .author {
   overflow: hidden;
   color: #00733f;
@@ -278,7 +304,7 @@
 .commentMeta {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.35rem 0.75rem;
   color: #555;
   font-size: 0.9rem;
@@ -286,6 +312,7 @@
 
 .commentAuthor {
   color: #00733f;
+  font-size: 1.05rem;
   font-weight: 800;
   text-decoration: none;
 }
