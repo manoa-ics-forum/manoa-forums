@@ -15,7 +15,7 @@ import {
 
 /** Manoa Forums sign-in page. */
 const SignIn = () => {
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -29,7 +29,7 @@ const SignIn = () => {
 
     try {
       const result = await signIn('credentials', {
-        email: email.trim().toLowerCase(),
+        email: identifier.trim(),
         password,
         redirect: false,
       });
@@ -88,15 +88,15 @@ const SignIn = () => {
                     className="mb-3"
                     controlId="signin-email"
                   >
-                    <Form.Label>Email</Form.Label>
+                    <Form.Label>Email or Username</Form.Label>
                     <Form.Control
-                      type="email"
+                      type="text"
                       name="email"
-                      placeholder="Enter your email"
-                      autoComplete="email"
-                      value={email}
+                      placeholder="Enter your email or username"
+                      autoComplete="username"
+                      value={identifier}
                       onChange={(event) => {
-                        setEmail(event.target.value);
+                        setIdentifier(event.target.value);
                       }}
                       required
                     />

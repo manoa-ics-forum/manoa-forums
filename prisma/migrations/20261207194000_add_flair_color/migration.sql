@@ -1,0 +1,2 @@
+ALTER TABLE "User"
+ADD COLUMN "flairColor" TEXT NOT NULL DEFAULT '#e2eee7';

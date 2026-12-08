@@ -1,10 +1,12 @@
 'use server';
 import { Post, Stuff, Prisma, Role, Category, User } from '@prisma/client';
 import { hash } from 'bcrypt';
+import { randomInt } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { prisma } from './prisma';
 import { auth } from '@/lib/auth';
+import { isValidFlairColor } from './flairColor';
 
 export type CommentActionState = {
   error?: string;
@@ -12,6 +14,11 @@ export type CommentActionState = {
 };
 
 export type PostActionState = {
+  error?: string;
+  success?: string;
+};
+
+export type ProfileActionState = {
   error?: string;
   success?: string;
 };
@@ -368,13 +375,28 @@ export async function deleteStuff(id: number) {
 /**
  * Creates a new user in the database.
  * Validates credentials, hashes the password,
- * and handles duplicate email addresses.
+ * and handles duplicate email addresses and usernames.
  */
 export async function createUser(
-  credentials: { email: string; password: string },
+  credentials: { username: string; email: string; password: string },
 ): Promise<{ success: boolean; error?: string }> {
-  const email = credentials.email?.trim().toLowerCase();
-  const password = credentials.password;
+  const username = typeof credentials?.username === 'string'
+    ? credentials.username.trim()
+    : '';
+  const email = typeof credentials?.email === 'string'
+    ? credentials.email.trim().toLowerCase()
+    : '';
+  const password = credentials?.password;
+
+  if (
+    typeof username !== 'string'
+    || !/^[a-zA-Z0-9_]{3,30}$/.test(username)
+  ) {
+    return {
+      success: false,
+      error: 'Username must be 3-30 characters and contain only letters, numbers, or underscores.',
+    };
+  }
 
   // Validate email
   if (
@@ -412,15 +434,38 @@ export async function createUser(
       };
     }
 
+    const existingUsername = await prisma.user.findUnique({
+      where: { username },
+      select: { id: true },
+    });
+    if (existingUsername) {
+      return {
+        success: false,
+        error: 'That username is already taken.',
+      };
+    }
+
     // Hash the password before storing it
     const hashedPassword = await hash(password, 10);
 
-    // Create the user
-    await prisma.user.create({
-      data: {
-        email,
-        password: hashedPassword,
-      },
+    // Confirm the account exists before reporting success.
+    await prisma.$transaction(async (transaction) => {
+      await transaction.user.create({
+        data: {
+          email,
+          username,
+          profileImage: `/defaultProfiles/${randomInt(1, 7)}.png`,
+          password: hashedPassword,
+        },
+      });
+
+      const savedUser = await transaction.user.findUnique({
+        where: { email },
+        select: { id: true },
+      });
+      if (!savedUser) {
+        throw new Error('Account creation could not be verified.');
+      }
     });
 
     return { success: true };
@@ -432,7 +477,7 @@ export async function createUser(
     ) {
       return {
         success: false,
-        error: 'An account with this email already exists.',
+        error: 'That email or username is already in use.',
       };
     }
 
@@ -443,6 +488,180 @@ export async function createUser(
       error: 'Unable to create your account. Please try again.',
     };
   }
+}
+
+export async function updateProfile(
+  _previousState: ProfileActionState,
+  formData: FormData,
+): Promise<ProfileActionState> {
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) {
+    return { error: 'You must be signed in to edit your profile.' };
+  }
+
+  const formUsername = formData.get('username');
+  if (typeof formUsername !== 'string') {
+    return { error: 'Enter a valid username.' };
+  }
+
+  const username = formUsername.trim();
+  if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
+    return {
+      error: 'Username must be 3-30 characters and contain only letters, numbers, or underscores.',
+    };
+  }
+
+  const bioValue = formData.get('bio');
+  const flairValue = formData.get('flair');
+  const flairColorValue = formData.get('flairColor');
+  const majorValue = formData.get('major');
+  const graduationYearValue = formData.get('graduationYear');
+  const locationValue = formData.get('location');
+  const websiteValue = formData.get('website');
+
+  if (
+    typeof bioValue !== 'string'
+    || typeof flairValue !== 'string'
+    || typeof flairColorValue !== 'string'
+    || typeof majorValue !== 'string'
+    || typeof graduationYearValue !== 'string'
+    || typeof locationValue !== 'string'
+    || typeof websiteValue !== 'string'
+  ) {
+    return { error: 'Please complete the profile fields in the form.' };
+  }
+
+  const bio = bioValue.trim();
+  const flair = flairValue.trim();
+  const flairColor = flairColorValue.trim();
+  const major = majorValue.trim();
+  const location = locationValue.trim();
+  const website = websiteValue.trim();
+  const graduationYearText = graduationYearValue.trim();
+
+  if (bio.length > 500) return { error: 'Bio must be 500 characters or fewer.' };
+  if (flair.length > 30) return { error: 'User flair must be 30 characters or fewer.' };
+  if (!isValidFlairColor(flairColor)) return { error: 'Choose a valid flair color.' };
+  if (major.length > 100) return { error: 'Major must be 100 characters or fewer.' };
+  if (location.length > 100) return { error: 'Location must be 100 characters or fewer.' };
+  if (website.length > 200) return { error: 'Website must be 200 characters or fewer.' };
+
+  let graduationYear: number | null = null;
+  if (graduationYearText) {
+    if (!/^\d{4}$/.test(graduationYearText)) {
+      return { error: 'Enter a valid four-digit graduation year.' };
+    }
+    graduationYear = Number(graduationYearText);
+    if (graduationYear < 1900 || graduationYear > 2100) {
+      return { error: 'Graduation year must be between 1900 and 2100.' };
+    }
+  }
+
+  if (website) {
+    try {
+      const parsedWebsite = new URL(website);
+      if (!['http:', 'https:'].includes(parsedWebsite.protocol)) {
+        return { error: 'Website must use http or https.' };
+      }
+    } catch {
+      return { error: 'Enter a valid website URL.' };
+    }
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      username: true,
+      profileImage: true,
+      flair: true,
+      flairColor: true,
+      bio: true,
+      major: true,
+      graduationYear: true,
+      location: true,
+      website: true,
+    },
+  });
+  if (!user) {
+    return { error: 'Your signed-in account could not be found.' };
+  }
+
+  let nextProfileImage = user.profileImage;
+  const upload = formData.get('profileUpload');
+
+  if (upload instanceof File && upload.size > 0) {
+    if (upload.size > 2 * 1024 * 1024) {
+      return { error: 'Profile pictures must be 2 MB or smaller.' };
+    }
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(upload.type)) {
+      return { error: 'Profile pictures must be PNG, JPEG, or WebP images.' };
+    }
+
+    const bytes = Buffer.from(await upload.arrayBuffer());
+    nextProfileImage = `data:${upload.type};base64,${bytes.toString('base64')}`;
+  } else {
+    const selectedProfile = formData.get('profileImage');
+    if (typeof selectedProfile === 'string') {
+      if (!/^\/defaultProfiles\/[1-6]\.png$/.test(selectedProfile)) {
+        return { error: 'Please choose one of the numbered default profile pictures.' };
+      }
+      nextProfileImage = selectedProfile;
+    }
+  }
+
+  if (user.username !== username) {
+    const existingUser = await prisma.user.findUnique({
+      where: { username },
+      select: { id: true },
+    });
+    if (existingUser) {
+      return { error: 'That username is already taken.' };
+    }
+  }
+
+  const usernameChanged = user.username !== username;
+  const imageChanged = user.profileImage !== nextProfileImage;
+  const profileChanged =
+    user.flair !== flair
+    || user.flairColor !== flairColor
+    || user.bio !== bio
+    || user.major !== major
+    || user.graduationYear !== graduationYear
+    || user.location !== location
+    || user.website !== website;
+  if (!usernameChanged && !imageChanged && !profileChanged) {
+    return { success: 'Your profile is already up to date.' };
+  }
+
+  try {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        ...(usernameChanged ? { username } : {}),
+        ...(imageChanged ? { profileImage: nextProfileImage } : {}),
+        ...(profileChanged
+          ? { flair, flairColor, bio, major, graduationYear, location, website }
+          : {}),
+      },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError
+      && error.code === 'P2002'
+    ) {
+      return { error: 'That username is already taken.' };
+    }
+
+    console.error('Profile update failed:', error);
+    return { error: 'Unable to update your profile. Please try again.' };
+  }
+
+  revalidatePath('/profile');
+  revalidatePath('/profile/[username]', 'page');
+  revalidatePath('/forums');
+  return { success: 'Profile updated.' };
 }
 
 /**
