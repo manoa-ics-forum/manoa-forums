@@ -6,7 +6,7 @@
 
 import styles from './page.module.css';
 import { prisma } from '@/lib/prisma';
-import PostComponent from '@/components/Post';
+import SearchablePostList from '@/components/SearchablePostList';
 import { auth } from '@/lib/auth';
 import { formatRelativePostDate } from '@/lib/postDate';
 
@@ -34,18 +34,15 @@ const ForumsPage = async () => {
 
   return(
     <main className={styles.page}>
-      <section className={styles.postList} aria-label="Forum posts">
-        {posts.map((post) => (
-          <PostComponent
-            post={post}
-            user={post.author}
-            userVotedPost={{ votes: signedInUser?.votes ?? [], email: userEmail }}
-            createdAt={post.createdAt.toISOString()}
-            relativeCreatedAt={formatRelativePostDate(post.createdAt)}
-            key={post.id}
-          />
-        ))}
-      </section>
+      <SearchablePostList
+        posts={posts.map((post) => ({
+          post,
+          user: post.author,
+          userVotedPost: { votes: signedInUser?.votes ?? [], email: userEmail },
+          createdAt: post.createdAt.toISOString(),
+          relativeCreatedAt: formatRelativePostDate(post.createdAt),
+        }))}
+      />
     </main>
   );
 };
