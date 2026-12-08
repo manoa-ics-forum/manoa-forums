@@ -1,6 +1,6 @@
 'use client';
 
-import { signOut, useSession } from 'next-auth/react'; // v5 compatible
+import { useSession } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
@@ -11,19 +11,6 @@ const NavBar: React.FC = () => {
   const pathName = usePathname();
   if (status === 'loading') return null;
   const accountName = session?.user?.name || session?.user?.email;
-  const handleSignOut = async () => {
-    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-
-    try {
-      await signOut({ redirect: false });
-    } catch (error) {
-      console.error('Failed to sign out:', error);
-      window.alert('Unable to sign out. Please try again.');
-      return;
-    }
-
-    window.location.assign(currentUrl);
-  };
   const navButtonGroupStyle: React.CSSProperties = {
     backgroundColor: '#01723E',
     borderRadius: '9999px',
@@ -113,11 +100,7 @@ const NavBar: React.FC = () => {
                   </NavDropdown.Item>
                   <NavDropdown.Item
                     id="login-dropdown-sign-out"
-                    as="button"
-                    type="button"
-                    onClick={() => {
-                      void handleSignOut();
-                    }}
+                    href="/auth/signout"
                   >
                     <BoxArrowRight />
                     Sign Out

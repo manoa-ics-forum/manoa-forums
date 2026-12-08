@@ -13,7 +13,14 @@ const DeletePostButton = ({ postId }: { postId: number }) => {
   );
 
   return (
-    <form action={formAction}>
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        if (!window.confirm('Delete this post and all its comments, votes, and images? This cannot be undone.')) {
+          event.preventDefault();
+        }
+      }}
+    >
       <button className={styles.deletePostButton} type="submit" disabled={isPending}>
         {isPending ? 'Deleting...' : 'Delete post'}
       </button>

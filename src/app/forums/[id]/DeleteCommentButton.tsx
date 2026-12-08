@@ -19,7 +19,14 @@ const DeleteCommentButton = ({
   );
 
   return (
-    <form action={formAction}>
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        if (!window.confirm('Delete this comment? This cannot be undone.')) {
+          event.preventDefault();
+        }
+      }}
+    >
       <button className={styles.deleteComment} type="submit" disabled={isPending}>
         {isPending ? 'Deleting...' : 'Delete comment'}
       </button>
