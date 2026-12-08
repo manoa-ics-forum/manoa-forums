@@ -17,7 +17,7 @@ const ForumsPage = async () => {
     ],
     include: {
       author: {
-        select: {id: true, username: true},
+        select: {id: true, username: true, profileImage: true, flair: true, flairColor: true},
       },
     },
   });

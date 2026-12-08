@@ -18,14 +18,22 @@ enum Role {
 }
 
 model User {
-  id          Int    @id @default(autoincrement())
-  email       String @unique
-  username    String @unique  @default(cuid())
-  password    String
-  role        Role   @default(USER)
-  posts       Post[] @relation()
-  votes       Vote[]
-  comments    Comment[]
+  id             Int       @id @default(autoincrement())
+  email          String    @unique
+  username       String    @unique @default(cuid())
+  profileImage   String    @default("/defaultProfiles/1.png")
+  flair          String    @default("")
+  flairColor     String    @default("#e2eee7")
+  bio            String    @default("")
+  major          String    @default("")
+  graduationYear Int?
+  location       String    @default("")
+  website        String    @default("")
+  password       String
+  role           Role      @default(USER)
+  posts          Post[]    @relation()
+  votes          Vote[]
+  comments       Comment[]
 }
 
 model Vote {
@@ -53,8 +61,8 @@ model Post {
   title       String
   content     String
   category    Category
-  authorId    Int
-  author      User @relation(fields: [authorId], references: [id])
+  authorId    Int?
+  author      User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
   votes       Vote[]
   comments    Comment[]
   totalVotes  Int @default(0)

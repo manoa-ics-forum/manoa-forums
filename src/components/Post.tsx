@@ -2,6 +2,7 @@
 import styles from '@/app/forums/page.module.css';
 import Image from 'next/image';
 import Link from 'next/link';
+import UserFlair from '@/components/UserFlair';
 import { Post, Vote } from '@prisma/client';
 import { useState } from 'react';
 import { votePost } from '@/lib/dbActions';
@@ -17,7 +18,7 @@ const categoryIcons: Record<Post['category'], string> = {
     sports: '/sportsTag.png',
 };
 
-const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: number, username: string}, userVotedPost: {votes: Vote[], email: string}}) => {
+const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: number, username: string, profileImage: string, flair: string, flairColor: string} | null, userVotedPost: {votes: Vote[], email: string}}) => {
     const [voteTotal, setPostValue] = useState(post.totalVotes);
     const [userVote, setuserVote] = useState<-1 | 0 | 1>(
         (userVotedPost?.votes.find(votedPost => votedPost.postId === post.id)?.value ?? 0) as -1 | 0 | 1
@@ -48,14 +49,31 @@ const PostComponent = ({post, user, userVotedPost}: {post: Post, user: {id: numb
         height={120}
         />
         <div className={styles.postContent}>
-        <Link
-            aria-label={`Read post: ${post.title}`}
-            className={styles.postSummary}
-            href={`/forums/${post.id}`}
-        >
             <span className={styles.postMeta}>
-            <span className={styles.author}>
-                {user.username}
+                <Image
+                    alt=""
+                    className={styles.authorAvatar}
+                    height={32}
+                    src={user?.profileImage ?? '/defaultProfiles/1.png'}
+                    unoptimized={user?.profileImage?.startsWith('data:') ?? false}
+                    width={32}
+                />
+                {user ? (
+                    <>
+                        <Link
+                            className={styles.author}
+                            href={`/profile/${encodeURIComponent(user.username)}`}
+                        >
+                            {user.username}
+                        </Link>
+                        <UserFlair color={user.flairColor} flair={user.flair} />
+                    </>
+                ) : (
+                    <span className={styles.author}>Deleted user</span>
+                )}
+                <span className={`${styles.category} ${styles[post.category]}`}>
+                    {post.category}
+                </span>
             </span>
             <span className={`${styles.category} ${styles[post.category]}`}>
                 {post.category}

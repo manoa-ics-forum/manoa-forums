@@ -4,7 +4,7 @@ import { signOut, useSession } from 'next-auth/react'; // v5 compatible
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
-import { BoxArrowRight, Lock } from 'react-bootstrap-icons';
+import { BoxArrowRight, Lock, Person } from 'react-bootstrap-icons';
 
 const NavBar: React.FC = () => {
   const { data: session, status } = useSession();
@@ -87,8 +87,30 @@ const NavBar: React.FC = () => {
                 <NavDropdown
                   id="login-dropdown"
                   className="user-account-nav"
-                  title={accountName}
+                  title={
+                    <span className="d-inline-flex align-items-center gap-1">
+                      <Image
+                        alt=""
+                        className="rounded-circle"
+                        height={24}
+                        src="/api/profile-image"
+                        style={{ objectFit: 'cover', border: '1px solid white' }}
+                        unoptimized
+                        width={24}
+                      />
+                      {accountName}
+                    </span>
+                  }
                 >
+                  <NavDropdown.Item
+                    id="login-dropdown-view-profile"
+                    href={session.user.name
+                      ? `/profile/${encodeURIComponent(session.user.name)}`
+                      : '/profile'}
+                  >
+                    <Person />
+                    View Profile
+                  </NavDropdown.Item>
                   <NavDropdown.Item
                     id="login-dropdown-sign-out"
                     as="button"
