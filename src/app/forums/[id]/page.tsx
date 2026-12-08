@@ -112,20 +112,22 @@ const PostPage = async ({ params }: PostPageProps) => {
 
         <h1 className={styles.title}>{post.title}</h1>
 
-        <VoteControls
-          postId={postId}
-          initialVote={(userVote?.value === 1 || userVote?.value === -1) ? userVote.value : 0}
-          initialVoteCount={post.totalVotes}
-          signedIn={Boolean(session?.user?.email)}
-        />
-        {(post.authorId === signedInUser?.id || signedInUser?.role === Role.ADMIN) && (
-          <div>
-            <Link className={styles.backLink} href={`/forums/${postId}/edit`}>
-              Edit post
-            </Link>
-            <DeletePostButton postId={postId} />
-          </div>
-        )}
+        <div className={styles.postToolbar}>
+          <VoteControls
+            postId={postId}
+            initialVote={(userVote?.value === 1 || userVote?.value === -1) ? userVote.value : 0}
+            initialVoteCount={post.totalVotes}
+            signedIn={Boolean(session?.user?.email)}
+          />
+          {(post.authorId === signedInUser?.id || signedInUser?.role === Role.ADMIN) && (
+            <div className={styles.postActions}>
+              <Link className={styles.editPostButton} href={`/forums/${postId}/edit`}>
+                Edit post
+              </Link>
+              <DeletePostButton postId={postId} />
+            </div>
+          )}
+        </div>
 
         <p className={styles.content}>{post.content}</p>
         <PostImageSlideshow postId={postId} attachments={post.attachments} />

@@ -169,6 +169,46 @@
   line-height: 1.2;
 }
 
+.postToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.postActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.postActions form {
+  margin: 0;
+}
+
+.editPostButton {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #00733f;
+  border-radius: 6px;
+  color: #00733f;
+  background: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.editPostButton:hover {
+  text-decoration: underline;
+}
+
+.editPostButton:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
+}
+
 .voteButton {
   display: inline-flex;
   width: 32px;
@@ -223,7 +263,7 @@
 }
 
 .deletePostButton {
-  margin-top: 0.75rem;
+  margin: 0;
   padding: 0.45rem 0.75rem;
   border: 1px solid #a71930;
   border-radius: 6px;
@@ -518,6 +558,14 @@ li.comment:hover .deleteComment,
   .category {
     min-width: 0;
     padding: 0.3rem 0.8rem;
+  }
+
+  .postToolbar {
+    flex-wrap: wrap;
+  }
+
+  .postActions {
+    width: 100%;
   }
 
   .discussion {
