@@ -31,6 +31,7 @@ export type DeleteAccountActionState = {
 
 export async function createComment(
   postId: number,
+  parentId: number | null,
   _previousState: CommentActionState,
   formData: FormData,
 ): Promise<CommentActionState> {
@@ -70,11 +71,26 @@ export async function createComment(
     return { error: 'This post could not be found.' };
   }
 
+  if (parentId !== null) {
+    if (!Number.isInteger(parentId) || parentId < 1) {
+      return { error: 'The comment you are replying to could not be found.' };
+    }
+
+    const parentComment = await prisma.comment.findFirst({
+      where: { id: parentId, postId },
+      select: { id: true },
+    });
+    if (!parentComment) {
+      return { error: 'The comment you are replying to could not be found.' };
+    }
+  }
+
   await prisma.comment.create({
     data: {
       content: trimmedContent,
       postId,
       authorId: user.id,
+      parentId,
     },
   });
 

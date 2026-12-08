@@ -8,7 +8,7 @@ const initialState: CommentActionState = {};
 
 const CommentForm = ({ postId }: { postId: number }) => {
   const [state, formAction, isPending] = useActionState(
-    createComment.bind(null, postId),
+    createComment.bind(null, postId, null),
     initialState,
   );
 

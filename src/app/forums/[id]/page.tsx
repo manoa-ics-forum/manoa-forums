@@ -8,6 +8,7 @@ import UserFlair from '@/components/UserFlair';
 import CommentForm from './CommentForm';
 import DeleteCommentButton from './DeleteCommentButton';
 import DeletePostButton from './DeletePostButton';
+import ReplyForm from './ReplyForm';
 import VoteControls from './VoteControls';
 import PostImageSlideshow from './PostImageSlideshow';
 import styles from './page.module.css';
@@ -66,6 +67,82 @@ const PostPage = async ({ params }: PostPageProps) => {
         select: { value: true },
       })
     : null;
+
+  type CommentNode = (typeof post.comments)[number] & { replies: CommentNode[] };
+
+  const commentNodes: CommentNode[] = post.comments.map((comment) => ({
+    ...comment,
+    replies: [],
+  }));
+  const commentsById = new Map(commentNodes.map((comment) => [comment.id, comment]));
+  const rootComments: CommentNode[] = [];
+
+  for (const comment of commentNodes) {
+    if (comment.parentId !== null) {
+      commentsById.get(comment.parentId)?.replies.push(comment);
+    } else {
+      rootComments.push(comment);
+    }
+  }
+
+  const renderComment = (comment: CommentNode, depth: number = 0) => (
+    <li
+      className={`${styles.comment} ${depth > 0 ? styles.replyComment : ''}`}
+      key={comment.id}
+    >
+      <div className={styles.commentMeta}>
+        <Image
+          alt=""
+          className={styles.commentAvatar}
+          height={36}
+          src={comment.author?.profileImage ?? '/defaultProfiles/1.png'}
+          unoptimized={comment.author?.profileImage?.startsWith('data:') ?? false}
+          width={36}
+        />
+        {comment.author ? (
+          <>
+            <Link
+              className={styles.commentAuthor}
+              href={`/profile/${encodeURIComponent(comment.author.username)}`}
+            >
+              {comment.author.username}
+            </Link>
+            <UserFlair
+              color={comment.author.flairColor}
+              flair={comment.author.flair}
+            />
+          </>
+        ) : (
+          <span className={styles.commentAuthor}>Deleted user</span>
+        )}
+        <time dateTime={comment.createdAt.toISOString()}>
+          {comment.createdAt.toLocaleString()}
+        </time>
+      </div>
+      <p className={styles.commentContent}>{comment.content}</p>
+      <div className={styles.commentActions}>
+        {session?.user?.email ? (
+          <ReplyForm
+            postId={postId}
+            commentId={comment.id}
+            authorName={comment.author?.username ?? 'Deleted user'}
+          />
+        ) : (
+          <Link className={styles.replyLink} href="/auth/signin">
+            Reply
+          </Link>
+        )}
+        {(comment.authorId === signedInUser?.id || signedInUser?.role === Role.ADMIN) && (
+          <DeleteCommentButton postId={postId} commentId={comment.id} />
+        )}
+      </div>
+      {comment.replies.length > 0 && (
+        <ol className={styles.replyList}>
+          {comment.replies.map((reply) => renderComment(reply, depth + 1))}
+        </ol>
+      )}
+    </li>
+  );
 
   return (
     <main className={styles.page}>
@@ -139,43 +216,7 @@ const PostPage = async ({ params }: PostPageProps) => {
           <p className={styles.emptyDiscussion}>No comments yet. Start the discussion.</p>
         ) : (
           <ol className={styles.commentList}>
-            {post.comments.map((comment) => (
-              <li className={styles.comment} key={comment.id}>
-                <div className={styles.commentMeta}>
-                  <Image
-                    alt=""
-                    className={styles.commentAvatar}
-                    height={36}
-                    src={comment.author?.profileImage ?? '/defaultProfiles/1.png'}
-                    unoptimized={comment.author?.profileImage?.startsWith('data:') ?? false}
-                    width={36}
-                  />
-                  {comment.author ? (
-                    <>
-                      <Link
-                        className={styles.commentAuthor}
-                        href={`/profile/${encodeURIComponent(comment.author.username)}`}
-                      >
-                        {comment.author.username}
-                      </Link>
-                      <UserFlair
-                        color={comment.author.flairColor}
-                        flair={comment.author.flair}
-                      />
-                    </>
-                  ) : (
-                    <span className={styles.commentAuthor}>Deleted user</span>
-                  )}
-                  <time dateTime={comment.createdAt.toISOString()}>
-                    {comment.createdAt.toLocaleString()}
-                  </time>
-                </div>
-                <p className={styles.commentContent}>{comment.content}</p>
-                {(comment.authorId === signedInUser?.id || signedInUser?.role === Role.ADMIN) && (
-                  <DeleteCommentButton postId={postId} commentId={comment.id} />
-                )}
-              </li>
-            ))}
+            {rootComments.map((comment) => renderComment(comment))}
           </ol>
         )}
 

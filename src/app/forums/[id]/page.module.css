@@ -412,6 +412,94 @@
   white-space: pre-wrap;
 }
 
+.commentActions {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+
+.replyContainer {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.replyButton,
+.replyLink {
+  padding: 0.2rem 0.4rem;
+  border: 1px solid #00733f;
+  border-radius: 6px;
+  background: #fff;
+  color: #00733f;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.replyButton:focus-visible,
+.replyLink:focus-visible,
+.submitReply:focus-visible,
+.replyInput:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
+}
+
+.replyForm {
+  display: grid;
+  width: min(100%, 560px);
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.replyLabel {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.replyInput {
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 0.65rem;
+  border: 1px solid #8a9b92;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  resize: vertical;
+}
+
+.submitReply {
+  justify-self: start;
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: #00733f;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.submitReply:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.replyList {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0 1.5rem;
+  padding: 0 0 0 1rem;
+  border-left: 3px solid #dce5e1;
+  list-style: none;
+}
+
+.replyComment {
+  background: #f7faf8;
+}
+
 .commentForm {
   display: grid;
   gap: 0.75rem;
