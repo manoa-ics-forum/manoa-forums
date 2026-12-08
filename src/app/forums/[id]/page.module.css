@@ -414,14 +414,14 @@
 
 .commentActions {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.75rem;
   margin-top: 0.4rem;
 }
 
 .replyContainer {
-  display: grid;
-  gap: 0.5rem;
+  display: contents;
 }
 
 .replyButton,
@@ -436,6 +436,7 @@
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
+  order: 1;
 }
 
 .replyButton:focus-visible,
@@ -448,9 +449,17 @@
 
 .replyForm {
   display: grid;
-  width: min(100%, 560px);
+  width: 100%;
+  max-width: 560px;
+  flex-basis: 100%;
   gap: 0.5rem;
   margin-top: 0.25rem;
+  order: 3;
+}
+
+.commentActions > form:not(.replyForm) {
+  margin: 0;
+  order: 2;
 }
 
 .replyLabel {
@@ -549,7 +558,7 @@
 }
 
 .deleteComment {
-  margin-top: 0.4rem;
+  margin: 0;
   padding: 0.2rem 0.4rem;
   border: 1px solid #a71930;
   border-radius: 6px;
@@ -559,15 +568,6 @@
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-}
-
-li.comment:hover .deleteComment,
-.comment:focus-within .deleteComment {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .deleteComment:focus-visible {
@@ -654,6 +654,15 @@ li.comment:hover .deleteComment,
 
   .postActions {
     width: 100%;
+  }
+
+  .replyList {
+    margin-left: 0.5rem;
+    padding-left: 0.75rem;
+  }
+
+  .commentActions {
+    gap: 0.5rem;
   }
 
   .discussion {
