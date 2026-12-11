@@ -1,6 +1,6 @@
 {
-  "name": "nextjs-application-template-s26",
-  "version": "0.1.0",
+  "name": "manoa-forum-s26",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
