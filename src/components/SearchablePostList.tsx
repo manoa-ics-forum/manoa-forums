@@ -53,6 +53,7 @@ const SearchablePostList = ({ posts }: SearchablePostListProps) => {
       index,
       score: normalizedQuery ? relevanceScore(item.post, normalizedQuery) : 0,
     }))
+    .filter(({ score }) => !normalizedQuery || score > 0)
     .sort((left, right) => right.score - left.score || left.index - right.index);
 
   return (
