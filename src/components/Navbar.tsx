@@ -1,10 +1,11 @@
+
 'use client';
 
 import { useSession } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
-import { BoxArrowRight, Lock, Person } from 'react-bootstrap-icons';
+import { BoxArrowRight, Person } from 'react-bootstrap-icons';
 import { Role } from '@prisma/client';
 
 const NavBar: React.FC = () => {
@@ -105,10 +106,6 @@ const NavBar: React.FC = () => {
                   >
                     <BoxArrowRight />
                     Sign Out
-                  </NavDropdown.Item>
-                  <NavDropdown.Item id="login-dropdown-change-password" href="/auth/change-password">
-                    <Lock />
-                    Change Password
                   </NavDropdown.Item>
                   {session.user.role === Role.ADMIN && (
                     <NavDropdown.Item href="/admin/users">
