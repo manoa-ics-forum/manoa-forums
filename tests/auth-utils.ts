@@ -94,7 +94,7 @@ export const test = base.extend<AuthFixtures>({
       const context = await browser.newContext();
       const page = await context.newPage();
 
-      await authenticateWithUI(page, email, username, password, `session-${email}`);
+      await authenticateWithUI(page, email, username, password);
       return page;
     };
 
