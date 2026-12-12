@@ -1,6 +1,5 @@
-![ci-badge](https://github.com/manoa-ics-forum/manoa-forums/workflows/ci/badge.svg)
+![status-badge](https://github.com/manoa-ics-forum/manoa-forums/workflows/ci/badge.svg)
 
-For details, please see http://ics-software-engineering.github.io/nextjs-application-template/.
 
 ## Installation
 

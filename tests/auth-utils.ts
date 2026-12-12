@@ -18,7 +18,7 @@ if (!fs.existsSync(SESSION_STORAGE_PATH)) {
 
 // Define our custom fixtures
 interface AuthFixtures {
-  getUserPage: (email: string, password: string) => Promise<Page>;
+  getUserPage: (email: string, password: string, username: string) => Promise<Page>;
 }
 
 /**
@@ -27,85 +27,37 @@ interface AuthFixtures {
 async function authenticateWithUI(
   page: Page,
   email: string,
-  password: string,
-  sessionName: string
+  username: string,
+  password: string
 ): Promise<void> {
-  const sessionPath = path.join(SESSION_STORAGE_PATH, `${sessionName}.json`);
+  console.log(`→ Authenticating ${email} via UI...`);
 
-  // Try to restore session from storage if available
-  if (fs.existsSync(sessionPath)) {
-    try {
-      const sessionData = JSON.parse(fs.readFileSync(sessionPath, 'utf8'));
-      await page.context().addCookies(sessionData.cookies);
+  await page.goto(`${BASE_URL}/auth/signin`);
 
-      // Navigate to homepage to verify session
-      await page.goto(BASE_URL);
-      await page.waitForLoadState('networkidle');
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(password);
 
-      // Check if we're authenticated by looking for a sign-out option or user email
-      const isAuthenticated = await Promise.race([
-        page.getByText(email).isVisible().then((visible) => visible),
-        page.getByRole('button', { name: email }).isVisible().then((visible) => visible),
-        page.getByText('Sign out').isVisible().then((visible) => visible),
-        page.getByRole('button', { name: 'Sign out' }).isVisible().then((visible) => visible),
-        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3000)),
-      ]);
+  await page.getByRole('button', {
+    name: 'Sign In',
+    exact: true,
+  }).click();
 
-      if (isAuthenticated) {
-        console.log(`✓ Restored session for ${email}`);
-        return;
-      }
+  // Wait for the successful login redirect.
+  await expect(page).toHaveURL(`${BASE_URL}/forums`, {
+    timeout: 15000,
+  });
 
-      console.log(`× Saved session for ${email} expired, re-authenticating...`);
-    } catch (error) {
-      console.log(`× Error restoring session: ${error}`);
-    }
-  }
+  // Verify the authenticated user in the navbar.
+  await expect(
+    page.getByRole('button', { name: username, exact: true })
+  ).toBeVisible({ timeout: 15000 });
 
-  // If session restoration fails, authenticate via UI
-  try {
-    console.log(`→ Authenticating ${email} via UI...`);
+  // Make sure the login form did not report an error.
+  await expect(
+    page.getByText('Unable to sign in. Please try again.')
+  ).toHaveCount(0);
 
-    // Navigate to login page
-    await page.goto(`${BASE_URL}/auth/signin`);
-    await page.waitForLoadState('networkidle');
-
-    // Fill in credentials with retry logic
-    await fillFormWithRetry(page, [
-      { selector: 'input[name="email"]', value: email },
-      { selector: 'input[name="password"]', value: password },
-    ]);
-
-    // Click the regular Sign In button
-    const submitButton = page.getByRole('button', {
-      name: 'Sign In',
-      exact: true,
-    });
-
-    if (!await submitButton.isVisible()) {
-      // Try alternative selector if the first one doesn't work
-      await page.getByRole('button', { name: /log[ -]?in/i }).click();
-    } else {
-      await submitButton.click();
-    }
-
-    // Wait for a clear post-login indicator (user button or sign out button)
-    const userButton = page.getByRole('button', { name: email });
-    const signOutButton = page.getByRole('button', { name: /sign out/i });
-
-    await Promise.any([
-      expect(userButton).toBeVisible({ timeout: 10000 }),
-      expect(signOutButton).toBeVisible({ timeout: 10000 }),
-    ]);
-
-    // Save session for future tests
-    const cookies = await page.context().cookies();
-    fs.writeFileSync(sessionPath, JSON.stringify({ cookies }));
-    console.log(`✓ Successfully authenticated ${email} and saved session`);
-  } catch (error) {
-    console.error(`× Authentication failed for ${email}:`, error);
-    throw new Error(`Authentication failed: ${error}`);
-  }
+  console.log(`✓ Successfully authenticated ${email}`);
 }
 
 /**
@@ -141,11 +93,11 @@ async function fillFormWithRetry(
 // Create custom test with authenticated fixtures
 export const test = base.extend<AuthFixtures>({
   getUserPage: async ({ browser }, fixtureCallback) => {
-    const createUserPage = async (email: string, password: string) => {
+    const createUserPage = async (email: string, password: string, username: string) => {
       const context = await browser.newContext();
       const page = await context.newPage();
 
-      await authenticateWithUI(page, email, password, `session-${email}`);
+      await authenticateWithUI(page, email, username, password, `session-${email}`);
       return page;
     };
 
