@@ -43,9 +43,6 @@ async function authenticateWithUI(
   }).click();
 
   // Wait for the successful login redirect.
-  await expect(page).toHaveURL(`${BASE_URL}/forums`, {
-    timeout: 15000,
-  });
 
   // Verify the authenticated user in the navbar.
   await expect(

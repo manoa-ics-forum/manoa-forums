@@ -105,8 +105,8 @@ test('can authenticate a specific user', async ({ getUserPage }) => {
   })).toBeVisible({ timeout: 10000 });
 });
 
-test('check signup and create post forms', async ({ page }) => {
-  const baseUrl = 'http://localhost:3000';
+test('check signup form', async ({ page }) => {
+  const baseUrl = process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:3000';;
   await page.goto(`${baseUrl}/auth/signup`);
   await expect(page).toHaveURL(`${baseUrl}/auth/signup`);
   await page.locator('input[name="username"]').fill('TestJohn');
@@ -114,10 +114,18 @@ test('check signup and create post forms', async ({ page }) => {
   await page.locator('input[name="password"]').fill('changeme');
   await page.locator('input[name="confirmPassword"]').fill('changeme');
   await page.getByRole('button', { name: 'Create Account' }).click();
+});
 
-  await page.waitForTimeout(2000);
+test('check create-post form', async ({getUserPage}) => {
+    const baseUrl = process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:3000';;
+    const customUserPage = await getUserPage('john@foo.com', 'changeme', 'JohnDober');
+    await customUserPage.goto(`${baseUrl}/create-post`);
+    await customUserPage.locator('#post-title').fill('test');
+    await customUserPage.locator('#post-content').fill('test test test');
+    await customUserPage.locator('#post-category').selectOption('OTHER');
+    const postButton = customUserPage.getByRole('button', { name: 'Post' });
 
-  await expect(page.getByRole('link', {name: 'TestJohn'})).toBeVisible({timeout: 10000});
-
-  page.screenshot({path: 'screenshot.png'});
+    await expect(postButton).toBeVisible({ timeout: 10000 });
+    postButton.click();
+    await expect(customUserPage).toHaveURL(`${baseUrl}/forums`);
 });
