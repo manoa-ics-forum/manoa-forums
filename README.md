@@ -1,44 +1,48 @@
-[![ci-nextjs-application-template](https://github.com/ics-software-engineering/nextjs-application-template/actions/workflows/ci.yml/badge.svg)](https://github.com/ics-software-engineering/nextjs-application-template/actions/workflows/ci.yml)
+![status-badge](https://github.com/manoa-ics-forum/manoa-forums/workflows/ci/badge.svg)
 
-For details, please see http://ics-software-engineering.github.io/nextjs-application-template/.
 
 ## Installation
 
-1. **Install PostgreSQL** and create a database for your app:
-	```bash
-	createdb nextjs-application-template
-	```
+1. **Create a postgres database**
+```
+createdb forums-db
+```
+2. **Clone the Repo**
 
-2. **Clone this template** (or use the "Use this template" button on GitHub to create your own repo).
+```
+git clone https://github.com/manoa-ics-forum/manoa-forums.git
+cd manoa-forums
+```
 
-3. **Install dependencies:**
-	```bash
-	npm install
-	```
+3. **Create .env file**
 
-4. **Create your .env file:**
-	- Copy `sample.env` to `.env` and update the `DATABASE_URL` to match your PostgreSQL setup.
+    * Copy the sample.env file and rename it to ```.env```.
+    * Change the ```DATABASE_URL``` to match your postgresql setup.
 
-5. **Run database migrations:**
-	```bash
-	npx prisma migrate dev
-	```
+4. **Install Dependencies**
+```
+npm install
+```
 
-6. **Generate Prisma client:**
-	```bash
-	npx prisma generate
-	```
+5. **Run Database Migrations**
+```
+npx prisma migrate dev
+```
 
-7. **Seed the database:**
-	```bash
-	npm run seed
-	```
+6. **Generate Prisma client**
+```
+npx prisma generate
+```
 
-8. **Start the development server:**
-	```bash
-	npm run dev
-	```
+7. **Seed The Database**
+```
+npm run seed
+```
+
+8. **Start Development Server**
+```
+npm run dev
+```
 
 The app will be available at [http://localhost:3000](http://localhost:3000).
 
-See the [template documentation](http://ics-software-engineering.github.io/nextjs-application-template/) for more details and walkthroughs.
