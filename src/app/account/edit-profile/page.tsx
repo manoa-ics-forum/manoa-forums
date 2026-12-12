@@ -1,8 +1,10 @@
+
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { Role } from '@prisma/client';
+import { Lock } from 'react-bootstrap-icons';
 import DeleteAccountForm from './DeleteAccountForm';
 import EditProfileForm from './EditProfileForm';
 
@@ -98,6 +100,31 @@ const EditProfilePage = async ({ searchParams }: EditProfilePageProps) => {
               <Link href={profileLink}>View public profile</Link>
             </footer>
           </section>
+
+          {isOwnProfile && (
+            <section className="card shadow-sm border-0 mt-4">
+              <header
+                className="card-header text-white py-3"
+                style={{ backgroundColor: '#075338' }}
+              >
+                <h2 className="h5 mb-0">Account Security</h2>
+              </header>
+              <div className="card-body p-4">
+                <p className="text-muted">
+                  Update your account password.
+                </p>
+                <Link
+                  id="edit-profile-change-password"
+                  href="/auth/change-password"
+                  className="btn btn-success d-inline-flex align-items-center gap-2"
+                >
+                  <Lock aria-hidden="true" />
+                  Change Password
+                </Link>
+              </div>
+            </section>
+          )}
+
           {isOwnProfile && <DeleteAccountForm />}
         </div>
       </div>
