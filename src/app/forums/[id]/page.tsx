@@ -5,11 +5,12 @@ import { prisma } from '@/lib/prisma';
 import { Role } from '@prisma/client';
 import { auth } from '@/lib/auth';
 import UserFlair from '@/components/UserFlair';
+import CommentItem from './CommentItem'; // New: Check CommentItem.tsx for why
 import CommentForm from './CommentForm';
-import EditCommentForm from './EditCommentForm';
-import DeleteCommentButton from './DeleteCommentButton';
+// import EditCommentForm from './EditCommentForm'; | Possibly not needed - imported in CommentItem.tsx
+// import DeleteCommentButton from './DeleteCommentButton'; | Possibly not needed - imported in CommentItem.tsx 
 import DeletePostButton from './DeletePostButton';
-import ReplyForm from './ReplyForm';
+// import ReplyForm from './ReplyForm'; | Possibly not needed - imported in CommentItem.tsx 
 import VoteControls from './VoteControls';
 import PostImageSlideshow from './PostImageSlideshow';
 import styles from './page.module.css';
@@ -86,6 +87,7 @@ const PostPage = async ({ params }: PostPageProps) => {
     }
   }
 
+  {/*
   const renderComment = (comment: CommentNode, depth: number = 0) => (
     <li
       className={`${styles.comment} ${depth > 0 ? styles.replyComment : ''}`}
@@ -156,6 +158,20 @@ const PostPage = async ({ params }: PostPageProps) => {
       )}
     </li>
   );
+  */}
+  // New: uses CommentItem here instead of renderComment
+  // Functionality should be the same
+  <ol className={styles.commentList}>
+    {rootComments.map((comment) => (
+      <CommentItem
+        key={comment.id}
+        postId={postId}
+        comment={comment}
+        signedInUser={signedInUser}
+        session={session}
+      />
+    ))}
+  </ol>
 
   return (
     <main className={styles.page}>
@@ -230,8 +246,17 @@ const PostPage = async ({ params }: PostPageProps) => {
         {post.comments.length === 0 ? (
           <p className={styles.emptyDiscussion}>No comments yet. Start the discussion.</p>
         ) : (
+          // New: Uses CommentItem instead of renderComment
           <ol className={styles.commentList}>
-            {rootComments.map((comment) => renderComment(comment))}
+            {rootComments.map((comment) => (
+              <CommentItem
+                key={comment.id}
+                postId={postId}
+                comment={comment}
+                signedInUser={signedInUser}
+                session={session}
+              />
+            ))}
           </ol>
         )}
 

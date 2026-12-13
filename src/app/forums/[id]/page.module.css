@@ -208,6 +208,33 @@
   outline: 3px solid #ffb81c;
   outline-offset: 3px;
 }
+/* 
+ * New: 12/9/2026
+ * Cancel action button styling
+ * Can be used for any button to cancel an action (edit comment, edit post, etc.)
+ * Inherits styling from editPostButton
+ */
+.cancelActionButton {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #a71930;
+  border-radius: 6px;
+  color: #a71930;
+  background: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ancelActionButton:hover {
+  text-decoration: underline;
+}
+
+.ancelActionButton:focus-visible {
+  outline: 3px solid #ffb81c;
+  outline-offset: 3px;
+}
 
 .voteButton {
   display: inline-flex;
@@ -419,6 +446,13 @@
   gap: 0.75rem;
   margin-top: 0.4rem;
 }
+
+/* New: Allows the CommentReplyForm to render beneath the delete and reply butotns*/
+.commentActions > .editCommentForm {
+  flex-basis: 100%;
+  margin-top: 0.5rem;
+}
+
 
 .replyContainer {
   display: contents;
